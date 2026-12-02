@@ -1,0 +1,177 @@
+// Every text a person reads on the public website (Q-17: no hard-coded interface text; English is the default
+// and the fallback). A Nepali catalogue is added only when a human translator supplies it; nothing is
+// machine-translated. Copied per app, never shared with the staff portal (TD-01).
+import { ApiError } from '../lib/api/client';
+
+export const en = {
+  brand: 'My Ride Nepal',
+  skipToContent: 'Skip to content',
+  loading: 'Loading…',
+  tryAgain: 'Try again',
+  reference: (id: string) => `Reference: ${id}`,
+
+  header: {
+    label: 'Site',
+    account: 'Your account',
+    signIn: 'Sign in',
+    signUp: 'Create an account',
+    signOut: 'Sign out',
+    signingOut: 'Signing out…',
+    signedInAs: (name: string) => `Signed in as ${name}`,
+  },
+
+  home: {
+    eyebrow: 'My Ride Nepal',
+    title: 'Plan better. Ride prepared.',
+    intro:
+      'Motorcycle travel planning and dated rider knowledge for Nepal. This website is under construction.',
+    statusHeading: 'Service status',
+  },
+
+  status: {
+    checking: 'Checking the service…',
+    unavailable: 'Service unavailable.',
+    unavailableDetail: 'The API or its database is not answering.',
+    available: 'Service available.',
+    availableDetail: 'The API and its database answered just now.',
+    checkingAgain: 'Checking…',
+  },
+
+  notFound: {
+    title: 'Page not found',
+    body: 'This address does not match any page.',
+    back: 'Go to the home page',
+  },
+
+  signUp: {
+    title: 'Create an account',
+    intro: 'We send a link to confirm your email address, so use an address you can open now.',
+    name: 'Your name',
+    nameHint: 'Shown to other riders. 2 to 60 characters.',
+    email: 'Email address',
+    emailHint: 'Never shown to other riders.',
+    password: 'Choose a password',
+    passwordHint: '12 to 128 characters. A passphrase of several words works well.',
+    submit: 'Create account',
+    submitting: 'Creating your account…',
+    haveAccount: 'Already have an account?',
+    signIn: 'Sign in',
+    // The same answer whether or not the address already has an account (D2): both get an email.
+    sentTitle: 'Check your email',
+    sent: (email: string) => `We sent a message to ${email}. Open the link in it to continue.`,
+    sentNote:
+      'If nothing arrives within a few minutes, check your spam folder. The link expires, so use it soon.',
+    signedInTitle: 'You are already signed in',
+    signedIn: (name: string) => `You are signed in as ${name}. Sign out first to create another account.`,
+    home: 'Go to the home page',
+  },
+
+  signIn: {
+    title: 'Sign in',
+    email: 'Email address',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    forgot: 'Forgot your password?',
+    noAccount: 'New to My Ride Nepal?',
+    signUp: 'Create an account',
+    neededTitle: 'Sign in to continue',
+    needed: 'That page is for signed-in riders. Sign in and you will be taken there.',
+    signedInTitle: 'You are signed in',
+    signedIn: (name: string) => `You are signed in as ${name}.`,
+    home: 'Go to the home page',
+    passwordRequired: 'Enter your password.',
+  },
+
+  verify: {
+    title: 'Confirm your email address',
+    working: 'Confirming your email address…',
+    doneTitle: 'Email address confirmed',
+    done: 'Thank you. You can now post and make changes.',
+    doneSignIn: 'Sign in to continue.',
+    home: 'Go to the home page',
+    signIn: 'Sign in',
+    noLinkTitle: 'Open the link from your email',
+    noLink: 'Confirmation starts from the link in the email we sent you. Open it from your email.',
+    invalidTitle: 'This link cannot be used',
+    invalid:
+      'The link has expired (links last 24 hours), has already been used, or a newer one was sent. Ask for a new link.',
+    askSignedOut: 'Sign in to ask for a new link.',
+    unsentTitle: 'The server could not be reached',
+    unsent:
+      'Your address was not confirmed. Check your connection, then open the link from your email again.',
+  },
+
+  forgot: {
+    title: 'Reset your password',
+    intro: 'Enter the email address of your account. We send a link to choose a new password.',
+    email: 'Email address',
+    submit: 'Send the link',
+    submitting: 'Sending…',
+    // The same answer for every address (J4): it never says whether an account exists.
+    sentTitle: 'Check your email',
+    sent: 'If an account uses this address, a link to choose a new password is on its way. It works once, within 30 minutes.',
+    back: 'Back to sign-in',
+  },
+
+  reset: {
+    title: 'Choose a new password',
+    intro: 'Every device signed in to your account will be signed out, this one included.',
+    password: 'New password',
+    passwordHint: '12 to 128 characters. A passphrase of several words works well.',
+    submit: 'Save the new password',
+    submitting: 'Saving…',
+    doneTitle: 'Password changed',
+    done: 'Sign in with your new password. Every device that was signed in has been signed out.',
+    signIn: 'Go to sign-in',
+    noLinkTitle: 'Open your reset link',
+    noLink: 'Open the link from the password reset email, or ask for a new one.',
+    invalidTitle: 'This reset link cannot be used',
+    invalid:
+      'The link has expired (links last 30 minutes), has already been used, or a newer one was sent. Ask for a new one.',
+    again: 'Ask for a new link',
+  },
+
+  unconfirmed: {
+    label: 'Email confirmation',
+    title: 'Confirm your email address',
+    body: (email: string) =>
+      `Until you do, you can read but not post or change anything. We sent a link to ${email}.`,
+    resend: 'Send a new link',
+    resending: 'Sending…',
+    resent: (email: string) => `A new link is on its way to ${email}. Earlier links no longer work.`,
+  },
+
+  form: {
+    summary: 'Please correct the following:',
+    nameRequired: 'Enter your name.',
+    nameLength: 'Use 2 to 60 characters.',
+    emailRequired: 'Enter your email address.',
+    email: 'Enter a valid email address.',
+    passwordRequired: 'Choose a password.',
+    passwordLength: 'Use 12 to 128 characters.',
+  },
+
+  errors: {
+    network_error: 'Could not reach the server. Check your connection and try again.',
+    rate_limited: 'Too many attempts. Please wait a few minutes and try again.',
+    invalid_credentials: 'The email or password is not correct.',
+    account_deactivated: 'This account has been deactivated and cannot be used.',
+    invalid_token:
+      'This link cannot be used: it has expired, was already used, or a newer one was sent. Ask for a new one.',
+    email_unconfirmed: 'Confirm your email address first. Use the link we sent, or ask for a new one.',
+    account_suspended: 'This account is suspended and cannot make changes.',
+    unauthenticated: 'You are signed out. Sign in again to continue.',
+    csrf_failed: 'Your session token is out of date. Reload the page and try again.',
+    validation_failed: 'Some fields need attention.',
+    generic: 'Something went wrong. Please try again.',
+  } as Record<string, string>,
+} as const;
+
+export const t = en;
+
+/** A message for an API failure, chosen by its stable error code; never echoes what was sent. */
+export function errorText(err: unknown): string {
+  if (err instanceof ApiError) return en.errors[err.code] ?? en.errors.generic!;
+  return en.errors.generic!;
+}

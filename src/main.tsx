@@ -1,3 +1,5 @@
+// First: removes a one-time link token from the address bar before the router exists (B9, S1.4-P3).
+import './app/capture-link-token';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/600.css';
 import '@fontsource/barlow-condensed/700.css';

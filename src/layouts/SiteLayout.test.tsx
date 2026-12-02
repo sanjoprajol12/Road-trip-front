@@ -1,0 +1,89 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { json, mockApi, renderAt } from '../test/render';
+import { SiteLayout } from './SiteLayout';
+
+// S1.4-P1: the header shows the account state from GET /auth/session.
+const rider = {
+  id: '0192f0c8-3333-7000-8000-00000000000c',
+  email: 'pema@example.test',
+  displayName: 'Pema Sherpa',
+  username: 'pema_rides',
+  emailVerified: true,
+  status: 'active',
+  locale: 'en',
+};
+const session =
+  (r: object | null, csrf: string | null = r ? 'c1' : null) =>
+  () =>
+    json(200, { data: { rider: r, csrfToken: csrf } });
+
+describe('SiteLayout header (S1.4-P1)', () => {
+  it('offers a guest Sign in and Create an account, and a skip link', async () => {
+    mockApi({ 'GET /auth/session': session(null) });
+    renderAt('/', <SiteLayout />);
+    const nav = await screen.findByRole('navigation', { name: 'Site' });
+    expect(within(nav).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+    expect(within(nav).getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/sign-up');
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main');
+    expect(screen.getByRole('link', { name: 'My Ride Nepal' })).toHaveAttribute('href', '/');
+    expect(within(nav).queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+
+  it('shows a signed-in rider by name, with Sign out instead of the guest links', async () => {
+    mockApi({ 'GET /auth/session': session(rider) });
+    renderAt('/', <SiteLayout />);
+    const nav = await screen.findByRole('navigation', { name: 'Site' });
+    expect(within(nav).getByText('Signed in as Pema Sherpa')).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Sign in' })).toBeNull();
+    // The email stays private: the header shows only the display name.
+    expect(nav).not.toHaveTextContent('pema@example.test');
+  });
+
+  it('signs out on the server with the CSRF token, then shows the guest state', async () => {
+    const calls = mockApi({
+      'GET /auth/session': [session(rider), session(null)],
+      'POST /auth/logout': () => json(204, null),
+    });
+    renderAt('/', <SiteLayout />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    const logout = calls.find((c) => c.key === 'POST /auth/logout')!;
+    expect((logout.init.headers as Record<string, string>)['X-CSRF-Token']).toBe('c1');
+    expect(calls.filter((c) => c.key === 'GET /auth/session')).toHaveLength(2);
+  });
+
+  it('shows the guest state even if the server session had already ended', async () => {
+    mockApi({
+      'GET /auth/session': [session(rider), session(null)],
+      'POST /auth/logout': () => json(401, { error: { code: 'unauthenticated', message: 'x' } }),
+    });
+    renderAt('/', <SiteLayout />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('shows no account links until the session is known', async () => {
+    // A session request that has not answered yet.
+    let release: () => void = () => undefined;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(session(null)());
+        }),
+    );
+    renderAt('/', <SiteLayout />);
+    expect(screen.queryByRole('navigation', { name: 'Site' })).toBeNull();
+    release();
+    expect(await screen.findByRole('navigation', { name: 'Site' })).toBeInTheDocument();
+  });
+
+  it('shows a name as text', async () => {
+    mockApi({ 'GET /auth/session': session({ ...rider, displayName: '<b>Bold</b>' }) });
+    renderAt('/', <SiteLayout />);
+    expect(await screen.findByText('Signed in as <b>Bold</b>')).toBeInTheDocument();
+    expect(document.querySelector('b')).toBeNull();
+  });
+});
