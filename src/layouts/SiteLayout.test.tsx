@@ -29,6 +29,7 @@ describe('SiteLayout header (S1.4-P1)', () => {
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main');
     expect(screen.getByRole('link', { name: 'My Ride Nepal' })).toHaveAttribute('href', '/');
     expect(within(nav).queryByRole('button', { name: 'Sign out' })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'Your account' })).toBeNull();
   });
 
   it('shows a signed-in rider by name, with Sign out instead of the guest links', async () => {
@@ -37,6 +38,7 @@ describe('SiteLayout header (S1.4-P1)', () => {
     const nav = await screen.findByRole('navigation', { name: 'Site' });
     expect(within(nav).getByText('Signed in as Pema Sherpa')).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Your account' })).toHaveAttribute('href', '/account');
     expect(within(nav).queryByRole('link', { name: 'Sign in' })).toBeNull();
     // The email stays private: the header shows only the display name.
     expect(nav).not.toHaveTextContent('pema@example.test');

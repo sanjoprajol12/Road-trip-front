@@ -25,12 +25,12 @@ test('account security: change password, review devices and sign-in activity', a
     await expect(devices.getByText('This device', { exact: true })).toBeVisible();
     await expect(activity.getByText('Signed in', { exact: true })).toHaveCount(2);
 
-    const password = page.getByRole('region', { name: 'Change password' });
+    const password = page.getByRole('region', { name: 'Password' });
     await password.getByLabel('Current password').fill(fixture.password);
     await password.getByLabel('New password').fill(newPassword);
     await password.getByRole('button', { name: 'Change password' }).click();
     await expect(password.getByRole('status')).toHaveText(
-      'Password changed. Other devices have been signed out.',
+      'Password changed. Every other device has been signed out; you are still signed in here.',
     );
     await expect(devices.getByRole('button', { name: 'Sign out other devices' })).toHaveCount(0);
     expect((await other.request.get('/api/v1/me/profile')).status()).toBe(401);

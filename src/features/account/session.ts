@@ -1,6 +1,6 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { apiGet, apiSend } from '../../lib/api/client';
-import type { components } from '../../lib/api/schema';
+import type { components, paths } from '../../lib/api/schema';
 
 // The signed-in rider (S1.4-P1): GET /auth/session gives the rider (or null) and the CSRF token that every
 // state-changing request must send (TD-09). The API decides everything; the site only shows the state.
@@ -8,7 +8,13 @@ import type { components } from '../../lib/api/schema';
 export type RiderSession = components['schemas']['RiderSessionState']['data'];
 export type Rider = components['schemas']['RiderSelf'];
 
+export type Profile = components['schemas']['RiderProfile']['data'];
+export type ProfileUpdate = NonNullable<
+  paths['/api/v1/me/profile']['patch']['requestBody']
+>['content']['application/json'];
+
 export const SESSION_KEY = ['rider', 'session'] as const;
+export const PROFILE_KEY = ['rider', 'profile'] as const;
 export const signedOut: RiderSession = { rider: null, csrfToken: null };
 
 const fetchSession = (signal?: AbortSignal) =>
@@ -30,6 +36,19 @@ export const refreshSession = (client: QueryClient) =>
 
 export const setSession = (client: QueryClient, s: RiderSession) => client.setQueryData(SESSION_KEY, s);
 
+/** S1.4-P6: this rider's profile (J3). Not cached between visits: always read fresh when the page opens. */
+export function useProfile() {
+  return useQuery({
+    queryKey: PROFILE_KEY,
+    queryFn: ({ signal }) =>
+      apiGet<components['schemas']['RiderProfile']>('/me/profile', signal).then((r) => r.data),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
 // Plain calls, not TanStack mutations: a mutation keeps its input in the mutation cache, and some inputs are
 // passwords or one-time tokens.
 export const accountApi = {
@@ -44,4 +63,15 @@ export const accountApi = {
     apiSend<unknown>('POST', '/auth/password/forgot', { email }, csrf),
   resetPassword: (token: string, password: string, csrf: string | null) =>
     apiSend<unknown>('POST', '/auth/password/reset', { token, password }, csrf),
+  // S1.4-P7: other sessions end; this one gets a new id and CSRF token (returned).
+  changePassword: (currentPassword: string, newPassword: string, csrf: string | null) =>
+    apiSend<components['schemas']['CsrfToken']>(
+      'PUT',
+      '/me/password',
+      { currentPassword, newPassword },
+      csrf,
+    ).then((r) => r.data),
+  // S1.4-P6: a taken username answers 409 with the error on the `username` field.
+  updateProfile: (body: ProfileUpdate, csrf: string | null) =>
+    apiSend<components['schemas']['RiderProfile']>('PATCH', '/me/profile', body, csrf).then((r) => r.data),
 };

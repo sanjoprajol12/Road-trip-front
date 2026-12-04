@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { Field } from '../../components/Field';
+import { pressingButton } from '../../components/press';
 import { StatusPanel } from '../../components/StatusPanel';
 import { errorText, t } from '../../i18n/en';
 import { ApiError, apiSend } from '../../lib/api/client';
@@ -134,6 +135,7 @@ export function SignUpForm() {
       if (!check[f](e.target.value)) setErrors((x) => ({ ...x, [f]: undefined }));
     },
     onBlur: (e: { target: { value: string } }) => {
+      if (pressingButton()) return; // F-1: the submit checks it instead
       const err = check[f](e.target.value);
       if (err) setErrors((x) => ({ ...x, [f]: err }));
     },
