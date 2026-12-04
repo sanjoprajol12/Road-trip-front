@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { LogIn, LogOut, UserPlus } from 'lucide-react';
+import { CircleUser, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router';
 import {
@@ -68,6 +68,11 @@ function AccountArea() {
       {rider ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <p className="text-sm text-muted">{t.header.signedInAs(rider.displayName)}</p>
+          {/* S1.4-P6: the account pages. */}
+          <Link to="/account" className={linkClass}>
+            <CircleUser aria-hidden="true" size={20} strokeWidth={1.75} />
+            {t.header.account}
+          </Link>
           <button
             type="button"
             onClick={signOut}

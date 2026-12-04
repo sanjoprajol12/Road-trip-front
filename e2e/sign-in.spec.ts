@@ -46,7 +46,7 @@ test('sign-in: a wrong password, then the right one; the header shows the rider;
 
 test('sign-in: returns to the page asked for, on this site only', async ({ page }, info) => {
   const f = riderSet(info);
-  // /sign-up stands in for an account page here (they arrive in S1.4-P6): signed in, it says so.
+  // /sign-up stands in for any page here (profile.spec.ts covers the guarded /account): signed in, it says so.
   await page.goto(`/sign-in?next=${encodeURIComponent('/sign-up')}`);
   await expect(page.getByText('Sign in to continue')).toBeVisible();
   await page.getByLabel('Email address').fill(f.riders.next.email);

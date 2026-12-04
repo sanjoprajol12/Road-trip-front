@@ -132,6 +132,45 @@ export const en = {
     again: 'Ask for a new link',
   },
 
+  // S1.4-P6, J3. The language setting is not offered until a Nepali catalogue exists (plan decision 3).
+  profile: {
+    title: 'Your account',
+    intro: 'Your profile is what other riders see. Your email address is never shown to them.',
+    heading: 'Profile',
+    loading: 'Loading your profile…',
+    email: 'Email address',
+    emailNote: 'Only you can see this.',
+    name: 'Display name',
+    nameHint: 'Shown to other riders. 2 to 60 characters.',
+    username: 'Username (optional)',
+    usernameHint: '3 to 30 lower-case letters, numbers or _. Leave empty for none.',
+    usernameFormat: 'Use 3 to 30 lower-case letters, numbers or _.',
+    homeCity: 'Home city (optional)',
+    homeCityHint: 'Up to 80 characters.',
+    homeCityLength: 'Use 80 characters or fewer.',
+    bio: 'About you (optional)',
+    bioHint: 'Up to 500 characters.',
+    bioLength: 'Use 500 characters or fewer.',
+    submit: 'Save profile',
+    submitting: 'Saving…',
+    saved: 'Profile saved.',
+  },
+
+  // S1.4-P7: change the password while signed in. Every other device is signed out; this one stays.
+  password: {
+    heading: 'Password',
+    intro: 'Changing your password signs you out on every other device. You stay signed in here.',
+    current: 'Current password',
+    currentRequired: 'Enter your current password.',
+    next: 'New password',
+    nextHint: '12 to 128 characters. A passphrase of several words works well.',
+    nextRequired: 'Choose a new password.',
+    same: 'Choose a password different from the current one.',
+    submit: 'Change password',
+    submitting: 'Changing…',
+    done: 'Password changed. Every other device has been signed out; you are still signed in here.',
+  },
+
   unconfirmed: {
     label: 'Email confirmation',
     title: 'Confirm your email address',
@@ -164,6 +203,7 @@ export const en = {
     unauthenticated: 'You are signed out. Sign in again to continue.',
     csrf_failed: 'Your session token is out of date. Reload the page and try again.',
     validation_failed: 'Some fields need attention.',
+    conflict: 'Some fields need attention.',
     generic: 'Something went wrong. Please try again.',
   } as Record<string, string>,
 } as const;
