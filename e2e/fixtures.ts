@@ -11,6 +11,7 @@ export interface FixtureRider {
 }
 export interface RiderSet {
   password: string;
+  takenUsername: string;
   /** Confirmed riders, one per purpose, so no two tests share a rider whose state one of them changes. */
   riders: {
     header: FixtureRider;
@@ -23,6 +24,8 @@ export interface RiderSet {
     unconfirmed: FixtureRider;
     /** Forgot and reset password; its password changes during the run (S1.4-P5). */
     reset: FixtureRider;
+    profile: FixtureRider;
+    security: FixtureRider;
   };
 }
 

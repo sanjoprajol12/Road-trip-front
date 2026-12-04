@@ -13,6 +13,8 @@ export const router = createBrowserRouter([
       { path: '/verify-email', lazy: () => import('../pages/verify-email/VerifyEmailPage') },
       { path: '/forgot-password', lazy: () => import('../pages/forgot-password/ForgotPasswordPage') },
       { path: '/reset-password', lazy: () => import('../pages/reset-password/ResetPasswordPage') },
+      { path: '/account', lazy: () => import('../pages/account/AccountPage') },
+      { path: '/riders/:username', lazy: () => import('../pages/public-rider/PublicRiderPage') },
       { path: '*', lazy: () => import('../pages/not-found/NotFoundPage') },
     ],
   },

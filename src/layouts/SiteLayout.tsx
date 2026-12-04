@@ -67,7 +67,9 @@ function AccountArea() {
     <nav aria-label={t.header.label}>
       {rider ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="text-sm text-muted">{t.header.signedInAs(rider.displayName)}</p>
+          <Link to="/account" className={linkClass}>
+            {t.header.signedInAs(rider.displayName)}
+          </Link>
           <button
             type="button"
             onClick={signOut}
