@@ -15,6 +15,10 @@ export type ProfileUpdate = NonNullable<
 
 export const SESSION_KEY = ['rider', 'session'] as const;
 export const PROFILE_KEY = ['rider', 'profile'] as const;
+export const SESSIONS_KEY = ['rider', 'sessions'] as const;
+export type Device = components['schemas']['SessionList']['data'][number];
+export const ACTIVITY_KEY = ['rider', 'login-activity'] as const;
+export type SignInAttempt = components['schemas']['LoginActivity']['data'][number];
 export const signedOut: RiderSession = { rider: null, csrfToken: null };
 
 const fetchSession = (signal?: AbortSignal) =>
@@ -49,6 +53,32 @@ export function useProfile() {
   });
 }
 
+/** S1.4-P8: the devices where this rider is signed in, read fresh each time the page opens. */
+export function useDevices() {
+  return useQuery({
+    queryKey: SESSIONS_KEY,
+    queryFn: ({ signal }) =>
+      apiGet<components['schemas']['SessionList']>('/me/sessions', signal).then((r) => r.data),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** S1.4-P9: the last 20 sign-in attempts on this account, newest first; read fresh each time. */
+export function useLoginActivity() {
+  return useQuery({
+    queryKey: ACTIVITY_KEY,
+    queryFn: ({ signal }) =>
+      apiGet<components['schemas']['LoginActivity']>('/me/login-activity', signal).then((r) => r.data),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
 // Plain calls, not TanStack mutations: a mutation keeps its input in the mutation cache, and some inputs are
 // passwords or one-time tokens.
 export const accountApi = {
@@ -74,4 +104,9 @@ export const accountApi = {
   // S1.4-P6: a taken username answers 409 with the error on the `username` field.
   updateProfile: (body: ProfileUpdate, csrf: string | null) =>
     apiSend<components['schemas']['RiderProfile']>('PATCH', '/me/profile', body, csrf).then((r) => r.data),
+  // S1.4-P8: sign out one device (another rider's or an ended session answers 404), or every other one.
+  signOutDevice: (id: string, csrf: string | null) =>
+    apiSend<void>('DELETE', `/me/sessions/${encodeURIComponent(id)}`, undefined, csrf),
+  signOutOtherDevices: (csrf: string | null) =>
+    apiSend<void>('DELETE', '/me/sessions/others', undefined, csrf),
 };
