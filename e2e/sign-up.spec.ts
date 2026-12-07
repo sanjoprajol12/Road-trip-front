@@ -10,7 +10,7 @@ import { latestEmailTo, linkIn } from './mailpit';
 // Traces, videos and screenshots could capture the password: off for this file.
 test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 
-test('sign-up: from the header to "check your email", and the confirmation email arrives', async ({
+test('sign-up: from the header to "check your email"; the emailed link confirms; then sign in (D1)', async ({
   page,
 }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 360, height: 780 });
@@ -51,6 +51,20 @@ test('sign-up: from the header to "check your email", and the confirmation email
   for (const url of requests) expect(decodeURIComponent(url)).not.toContain(rider.password);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   expect(await page.content()).not.toContain(rider.password);
+
+  // D1 as one journey (S1.4-P10): the new rider opens the emailed link, is confirmed, and signs in.
+  await page.goto(linkIn(mail.text, '/verify-email'));
+  await expect(page.getByText('Email address confirmed')).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+  await page.getByLabel('Email address').fill(rider.email);
+  await page.getByLabel('Password').fill(rider.password);
+  await page.getByLabel('Password').press('Enter');
+  await expect(
+    page.getByRole('navigation', { name: 'Site' }).getByText(`Signed in as ${rider.displayName}`),
+  ).toBeVisible();
+  // Confirmed: no banner, and the session says so.
+  await expect(page.getByRole('region', { name: 'Email confirmation' })).toHaveCount(0);
+  expect((await (await page.request.get('/api/v1/auth/session')).json()).data.rider.emailVerified).toBe(true);
 });
 
 test('sign-up: an address that already has an account gets the same answer (D2)', async ({ page }, info) => {

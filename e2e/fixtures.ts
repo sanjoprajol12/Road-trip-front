@@ -30,7 +30,10 @@ export interface RiderSet {
     taken: FixtureRider;
     /** Changes its password; its password changes during the run (S1.4-P7). */
     changer: FixtureRider;
-    security: FixtureRider;
+    /** Signed in on several devices, then signs them out (S1.4-P8). */
+    devices: FixtureRider;
+    /** One wrong password, then signed in: its sign-in activity (S1.4-P9). */
+    activity: FixtureRider;
   };
 }
 

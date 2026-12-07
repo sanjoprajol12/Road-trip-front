@@ -30,6 +30,22 @@ const profile =
       },
     });
 const PATCH = 'PATCH /me/profile';
+// S1.4-P9: the Sign-in activity section reads the attempts.
+const activity = () =>
+  json(200, { data: [{ occurredAt: '2026-12-06T04:00:00.000Z', outcome: 'success', userAgent: null }] });
+// S1.4-P8: the Devices section on the same page reads the sessions list.
+const devices = () =>
+  json(200, {
+    data: [
+      {
+        id: 'a'.repeat(64),
+        current: true,
+        createdAt: '2026-12-06T04:00:00.000Z',
+        lastSeenAt: '2026-12-06T04:00:00.000Z',
+        userAgent: null,
+      },
+    ],
+  });
 
 describe('AccountPage profile (S1.4-P6)', () => {
   it('sends a guest to sign-in and back here afterwards, without asking for the profile', async () => {
@@ -38,10 +54,16 @@ describe('AccountPage profile (S1.4-P6)', () => {
     expect(await screen.findByText('at:sign-in')).toBeInTheDocument();
     expect(router.state.location.search).toBe(`?next=${encodeURIComponent('/account')}`);
     expect(calls.some((c) => c.key === 'GET /me/profile')).toBe(false);
+    expect(calls.some((c) => c.key.startsWith('GET /me/'))).toBe(false); // nor devices or activity
   });
 
   it('shows the profile, with the email only to the rider and no language setting', async () => {
-    mockApi({ 'GET /auth/session': signedIn, 'GET /me/profile': profile() });
+    mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+    });
     renderAt('/account', <AccountPage />);
     expect(await screen.findByLabelText('Display name')).toHaveValue('Pema Sherpa');
     expect(screen.getByLabelText('Username (optional)')).toHaveValue('');
@@ -53,7 +75,12 @@ describe('AccountPage profile (S1.4-P6)', () => {
   });
 
   it('checks the fields before sending, with a summary that links to each field', async () => {
-    const calls = mockApi({ 'GET /auth/session': signedIn, 'GET /me/profile': profile() });
+    const calls = mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+    });
     renderAt('/account', <AccountPage />);
     await userEvent.clear(await screen.findByLabelText('Display name'));
     await userEvent.type(screen.getByLabelText('Username (optional)'), 'Pema Rides');
@@ -65,7 +92,12 @@ describe('AccountPage profile (S1.4-P6)', () => {
   });
 
   it('adds no error line when Save is pressed straight after typing, but does on Tab (F-1)', async () => {
-    mockApi({ 'GET /auth/session': signedIn, 'GET /me/profile': profile() });
+    mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+    });
     renderAt('/account', <AccountPage />);
     const username = await screen.findByLabelText('Username (optional)');
     await userEvent.type(username, 'Not Valid');
@@ -83,6 +115,8 @@ describe('AccountPage profile (S1.4-P6)', () => {
   it('saves the trimmed values, empty ones as none, and shows the new name in the session', async () => {
     const calls = mockApi({
       'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
       'GET /me/profile': profile(),
       [PATCH]: () =>
         json(200, {
@@ -121,6 +155,8 @@ describe('AccountPage profile (S1.4-P6)', () => {
   it('puts a taken username on its field and keeps what was typed (D1)', async () => {
     mockApi({
       'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
       'GET /me/profile': profile(),
       [PATCH]: () => err(409, 'conflict', { fields: { username: ['This username is taken.'] } }),
     });
@@ -138,6 +174,8 @@ describe('AccountPage profile (S1.4-P6)', () => {
   it('explains a failed save without losing what was typed', async () => {
     mockApi({
       'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
       'GET /me/profile': profile(),
       [PATCH]: () => err(403, 'email_unconfirmed'),
     });
@@ -152,9 +190,51 @@ describe('AccountPage profile (S1.4-P6)', () => {
     expect(screen.getByLabelText('About you (optional)')).toHaveValue('Hello');
   });
 
+  it('explains a refused save for a suspended account (G2, S1.4-P10)', async () => {
+    mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+      [PATCH]: () => err(403, 'account_suspended'),
+    });
+    renderAt('/account', <AccountPage />);
+    await userEvent.type(await screen.findByLabelText('About you (optional)'), 'Hello');
+    await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+    expect(await screen.findByText('This account is suspended and cannot make changes.')).toBeInTheDocument();
+    expect(screen.getByLabelText('About you (optional)')).toHaveValue('Hello');
+  });
+
+  it('shows the Devices section with this device', async () => {
+    mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+    });
+    renderAt('/account', <AccountPage />);
+    const region = await screen.findByRole('region', { name: 'Devices' });
+    expect(await within(region).findByText('This device')).toBeInTheDocument();
+    expect(within(region).getByText('You are not signed in anywhere else.')).toBeInTheDocument();
+  });
+
+  it('shows the Sign-in activity section', async () => {
+    mockApi({
+      'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
+      'GET /me/profile': profile(),
+    });
+    renderAt('/account', <AccountPage />);
+    const region = await screen.findByRole('region', { name: 'Sign-in activity' });
+    expect(await within(region).findByText('Signed in')).toBeInTheDocument();
+  });
+
   it('shows a profile that cannot be loaded, with Try again', async () => {
     mockApi({
       'GET /auth/session': signedIn,
+      'GET /me/sessions': devices,
+      'GET /me/login-activity': activity,
       'GET /me/profile': [() => err(500, 'internal_error'), profile()],
     });
     renderAt('/account', <AccountPage />);

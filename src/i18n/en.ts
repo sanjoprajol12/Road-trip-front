@@ -20,34 +20,6 @@ export const en = {
     signedInAs: (name: string) => `Signed in as ${name}`,
   },
 
-  devices: {
-    title: 'Signed-in devices',
-    intro: 'Review where your account is signed in. Times are shown in Nepal time.',
-    empty: 'No signed-in devices found.',
-    current: 'This device',
-    other: 'Other device',
-    unknown: 'Browser details unavailable',
-    lastSeen: 'Last active',
-    one: 'Sign out this device',
-    others: 'Sign out other devices',
-    cancel: 'Cancel',
-    confirm: 'Sign out',
-    confirmHelp: 'You will stay signed in on the device you are using now.',
-    working: 'Signing out…',
-    oneDone: 'Device signed out.',
-    othersDone: 'Other devices signed out.',
-  },
-
-  loginActivity: {
-    title: 'Sign-in activity',
-    intro: 'Your last 20 recorded sign-in attempts, shown in Nepal time.',
-    empty: 'No sign-in attempts recorded.',
-    success: 'Signed in',
-    badCredentials: 'Incorrect password',
-    inactive: 'Account unavailable',
-    unknown: 'Unknown result',
-  },
-
   publicRider: {
     homeCity: 'Home city',
     joined: 'Joined',
@@ -206,6 +178,54 @@ export const en = {
     submit: 'Change password',
     submitting: 'Changing…',
     done: 'Password changed. Every other device has been signed out; you are still signed in here.',
+  },
+
+  // S1.4-P8: the devices where this rider is signed in. This device signs out with the header's Sign out.
+  devices: {
+    heading: 'Devices',
+    intro:
+      'Where your account is signed in now. Sign out a device you do not recognise, then change your password.',
+    loading: 'Loading your devices…',
+    listLabel: 'Signed-in devices',
+    thisDevice: 'This device',
+    thisDeviceNote: 'To sign out here, use Sign out at the top of the page.',
+    unknown: 'Unknown browser',
+    on: (browser: string, os: string) => `${browser} on ${os}`,
+    signedIn: (when: string) => `Signed in ${when}`,
+    lastActive: (when: string) => `Last active ${when}`,
+    signOut: 'Sign out',
+    signOutNamed: (device: string) => `Sign out ${device}`,
+    signOutOthers: 'Sign out every other device',
+    onlyThis: 'You are not signed in anywhere else.',
+    confirmOneTitle: 'Sign out this device?',
+    confirmOne: (device: string) =>
+      `${device} will be signed out. Whoever uses it must sign in again with your password.`,
+    confirmOthersTitle: 'Sign out every other device?',
+    confirmOthers: (n: number) =>
+      `${n === 1 ? '1 other device' : `${n} other devices`} will be signed out. You stay signed in here.`,
+    confirm: 'Sign out',
+    signingOut: 'Signing out…',
+    cancel: 'Cancel',
+    doneOne: 'That device has been signed out.',
+    goneOne: 'That device was already signed out.',
+    doneOthers: 'Every other device has been signed out.',
+  },
+
+  // S1.4-P9: the last 20 sign-in attempts on this account, newest first (MB §6).
+  activity: {
+    heading: 'Sign-in activity',
+    intro:
+      'The last 20 attempts to sign in to your account. If you see one you do not recognise, change your password and sign out every other device.',
+    loading: 'Loading your sign-in activity…',
+    listLabel: 'Recent sign-in attempts',
+    empty: 'No sign-in attempts recorded yet.',
+    outcomes: {
+      success: 'Signed in',
+      bad_credentials: 'Wrong password',
+      account_inactive: 'Refused: the account was not active',
+    } as Record<string, string>,
+    other: 'Sign-in attempt',
+    from: (device: string) => `From ${device}`,
   },
 
   unconfirmed: {

@@ -1,10 +1,11 @@
+import { ActivityList } from '../../features/account/ActivityList';
+import { DevicesList } from '../../features/account/DevicesList';
 import { ChangePasswordForm } from '../../features/account/ChangePasswordForm';
 import { ProfileForm } from '../../features/account/ProfileForm';
 import { RequireRider } from '../../features/account/RequireRider';
-import { RiderDevices } from '../../features/account/RiderDevices';
-import { RiderLoginActivity } from '../../features/account/RiderLoginActivity';
 import { t } from '../../i18n/en';
 
+// Your account: the profile (S1.4-P6), the password (S1.4-P7), devices (S1.4-P8) and sign-in activity (S1.4-P9).
 export function Component() {
   return (
     <main id="main" className="mx-auto w-full max-w-[78rem] px-4 py-12 sm:px-6 lg:px-8">
@@ -30,10 +31,24 @@ export function Component() {
             <ChangePasswordForm />
           </div>
         </section>
-        <div className="mt-12 flex flex-col gap-10">
-          <RiderDevices />
-          <RiderLoginActivity />
-        </div>
+        <section aria-labelledby="devices-heading" className="mt-12 border-t border-line pt-8">
+          <h2 id="devices-heading" className="font-display text-2xl font-bold uppercase">
+            {t.devices.heading}
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-muted">{t.devices.intro}</p>
+          <div className="mt-4">
+            <DevicesList />
+          </div>
+        </section>
+        <section aria-labelledby="activity-heading" className="mt-12 border-t border-line pt-8">
+          <h2 id="activity-heading" className="font-display text-2xl font-bold uppercase">
+            {t.activity.heading}
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-muted">{t.activity.intro}</p>
+          <div className="mt-4">
+            <ActivityList />
+          </div>
+        </section>
       </RequireRider>
     </main>
   );
