@@ -1,3 +1,4 @@
+import { useSite } from '../site/hooks/useSite';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -22,6 +23,7 @@ const emailError = (v: string) =>
 const passwordError = (v: string) => (v ? undefined : t.signIn.passwordRequired);
 
 export function SignInForm() {
+  const site = useSite();
   const session = useRiderSession();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -134,12 +136,14 @@ export function SignInForm() {
           {t.signIn.forgot}
         </Link>
       </p>
-      <p className="text-muted">
-        {t.signIn.noAccount}{' '}
-        <Link to="/sign-up" className="font-semibold text-crimson-deep underline underline-offset-4">
-          {t.signIn.signUp}
-        </Link>
-      </p>
+      {site.data?.registrationOpen !== false && (
+        <p className="text-muted">
+          {t.signIn.noAccount}{' '}
+          <Link to="/sign-up" className="font-semibold text-crimson-deep underline underline-offset-4">
+            {t.signIn.signUp}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

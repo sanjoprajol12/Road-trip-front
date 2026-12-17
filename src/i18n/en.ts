@@ -5,6 +5,11 @@ import { ApiError } from '../lib/api/client';
 
 export const en = {
   brand: 'My Ride Nepal',
+  maintenance: {
+    title: 'We’re updating the site',
+    body: 'Please check back in a few minutes. This page will refresh automatically.',
+    preview: 'Maintenance preview. Changes are disabled.',
+  },
   skipToContent: 'Skip to content',
   loading: 'Loading…',
   tryAgain: 'Try again',
@@ -29,6 +34,7 @@ export const en = {
   },
 
   home: {
+    contact: 'Contact',
     eyebrow: 'My Ride Nepal',
     title: 'Plan better. Ride prepared.',
     intro:
@@ -52,6 +58,7 @@ export const en = {
   },
 
   signUp: {
+    closed: 'Registration is currently closed.',
     title: 'Create an account',
     intro: 'We send a link to confirm your email address, so use an address you can open now.',
     name: 'Your name',
@@ -72,6 +79,12 @@ export const en = {
     signedInTitle: 'You are already signed in',
     signedIn: (name: string) => `You are signed in as ${name}. Sign out first to create another account.`,
     home: 'Go to the home page',
+    // Local demonstration only (RIDER_EMAIL_VERIFICATION_MODE=local-demo): no email is sent.
+    demoTitle: 'Account ready: sign in',
+    demo: (email: string) =>
+      `This is a local demonstration and email delivery is switched off, so no confirmation email was sent to ${email}. Sign in with your password to continue.`,
+    demoNote:
+      'Your email address stays unconfirmed. On the real site you would confirm it from the link we email you.',
   },
 
   signIn: {
@@ -236,6 +249,9 @@ export const en = {
     resend: 'Send a new link',
     resending: 'Sending…',
     resent: (email: string) => `A new link is on its way to ${email}. Earlier links no longer work.`,
+    demoTitle: 'Local demonstration',
+    demoBody:
+      'Email delivery is switched off here, so confirming your email address is not required on this machine. Your address remains unconfirmed.',
   },
 
   form: {

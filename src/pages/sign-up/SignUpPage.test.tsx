@@ -50,6 +50,21 @@ describe('SignUpPage (S1.4-P2)', () => {
     expect(screen.queryByLabelText('Choose a password')).toBeNull();
   });
 
+  it('local demo mode: says no email was sent and offers sign-in (RIDER_EMAIL_VERIFICATION_MODE)', async () => {
+    mockApi({
+      'GET /auth/session': guest,
+      [REGISTER]: () => json(202, { data: { status: 'sign_in_now' } }),
+    });
+    renderAt('/sign-up', <SignUpPage />);
+    await screen.findByRole('button', { name: 'Create account' });
+    await fill('Pema Sherpa', 'pema@example.test', 'a long enough passphrase');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('heading', { name: 'Account ready: sign in' })).toHaveFocus();
+    expect(screen.getByText(/no confirmation email was sent to pema@example.test/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+    expect(screen.queryByText('Check your email')).toBeNull();
+  });
+
   it('gives exactly the same answer for an address that already has an account (D2)', async () => {
     // The API answers 202 in both cases; the page cannot and does not tell them apart.
     const texts: string[] = [];
@@ -136,3 +151,27 @@ function renderAtWithUnmount() {
   renderAt('/sign-up', <SignUpPage />);
   return { unmount: () => document.body.replaceChildren() };
 }
+
+it('explains closed registration on direct visits', async () => {
+  mockApi({
+    'GET /auth/session': guest,
+    'GET /site': () => json(200, { data: { registrationOpen: false } }),
+  });
+  renderAt('/sign-up', <SignUpPage />);
+  await screen.findByText('Registration is currently closed.');
+  expect(screen.queryByLabelText('Your name')).toBeNull();
+});
+
+it('refreshes stale settings when registration closes during sign-up', async () => {
+  mockApi({
+    'GET /auth/session': guest,
+    'GET /site': [true, false].map((registrationOpen) => () => json(200, { data: { registrationOpen } })),
+    [REGISTER]: () => err(403, 'registration_closed'),
+  });
+  renderAt('/sign-up', <SignUpPage />);
+  await screen.findByRole('button', { name: 'Create account' });
+  await fill('Pema Sherpa', 'pema@example.test', 'a long enough passphrase');
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Registration is currently closed.');
+  expect(screen.queryByLabelText('Your name')).toBeNull();
+});

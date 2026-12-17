@@ -1,3 +1,4 @@
+import { useSite } from '../site/hooks/useSite';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/Button';
@@ -7,6 +8,7 @@ import { pressingButton } from '../../components/press';
 import { StatusPanel } from '../../components/StatusPanel';
 import { errorText, t } from '../../i18n/en';
 import { ApiError, apiSend } from '../../lib/api/client';
+import type { components } from '../../lib/api/schema';
 import { useRiderSession } from './session';
 
 // Sign up (S1.4-P2, J2, D2): name, email, password. The API answers 202 "check your email" whether or not the
@@ -37,6 +39,7 @@ const check = {
 };
 
 export function SignUpForm() {
+  const site = useSite();
   const session = useRiderSession();
   const [values, setValues] = useState<Record<FieldName, string>>({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
@@ -44,6 +47,7 @@ export function SignUpForm() {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [signInNow, setSignInNow] = useState(false);
   const sentHeading = useRef<HTMLHeadingElement>(null);
 
   // Screen readers hear the answer: focus moves to its heading when it appears.
@@ -70,25 +74,30 @@ export function SignUpForm() {
     setBusy(true);
     const email = values.email.trim();
     try {
-      await apiSend('POST', '/auth/register', {
+      const res = await apiSend<components['schemas']['RegisterAccepted']>('POST', '/auth/register', {
         displayName: values.name.trim(),
         email,
         password: values.password,
       });
       setValues({ name: '', email: '', password: '' });
+      // Local demo mode only: the API sent no email, so the next step is signing in.
+      setSignInNow(res?.data.status === 'sign_in_now');
       setSentTo(email);
     } catch (e) {
       const f = e instanceof ApiError ? e.fields : undefined;
       if (f && (f.displayName || f.email || f.password))
         show({ name: f.displayName?.[0], email: f.email?.[0], password: f.password?.[0] });
-      else show({ form: errorText(e) });
+      else if (e instanceof ApiError && e.code === 'registration_closed') {
+        show({ form: t.signUp.closed });
+        void site.refetch();
+      } else show({ form: errorText(e) });
     } finally {
       setBusy(false);
     }
   }
 
   // Until the session is known, neither the form nor the signed-in notice (no flash of the wrong one).
-  if (session.isPending) return <StatusPanel kind="loading" message={t.loading} />;
+  if (session.isPending || site.isPending) return <StatusPanel kind="loading" message={t.loading} />;
   const rider = session.data?.rider;
   if (rider)
     return (
@@ -101,6 +110,28 @@ export function SignUpForm() {
           {t.signUp.home}
         </Link>
       </StatusPanel>
+    );
+
+  if (sentTo && signInNow)
+    return (
+      <section aria-labelledby="sent-title" className="max-w-[68ch]">
+        <h2
+          id="sent-title"
+          ref={sentHeading}
+          tabIndex={-1}
+          className="font-display text-3xl font-bold uppercase"
+        >
+          {t.signUp.demoTitle}
+        </h2>
+        <p className="mt-3">{t.signUp.demo(sentTo)}</p>
+        <p className="mt-2 text-muted">{t.signUp.demoNote}</p>
+        <Link
+          to="/sign-in"
+          className="mt-4 inline-flex min-h-11 items-center rounded-sm bg-crimson px-4 font-semibold text-white hover:bg-crimson-deep"
+        >
+          {t.signUp.signIn}
+        </Link>
+      </section>
     );
 
   if (sentTo)
@@ -140,6 +171,8 @@ export function SignUpForm() {
       if (err) setErrors((x) => ({ ...x, [f]: err }));
     },
   });
+
+  if (site.data?.registrationOpen === false) return <p role="status">{t.signUp.closed}</p>;
 
   return (
     <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-5">

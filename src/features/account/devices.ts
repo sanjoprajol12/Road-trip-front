@@ -1,19 +1,10 @@
+import { siteTime } from '../site/hooks/useSiteTime';
 import { t } from '../../i18n/en';
 
 // S1.4-P8: how the Devices list names a session and its times. The API stores the browser's user-agent string;
 // the page shows only a short name made from it, never the raw string. No dependency: a few known patterns.
 
-const when = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Kathmandu',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
-/** "6 Dec 2026, 14:05" in Nepal time. */
-export const nepalTime = (iso: string) => when.format(new Date(iso));
+export const nepalTime = siteTime();
 
 const BROWSERS: [RegExp, string][] = [
   [/Edg(e|A|iOS)?\//, 'Edge'],

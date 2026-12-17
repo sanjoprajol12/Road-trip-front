@@ -1,3 +1,4 @@
+import { useSite } from '../features/site/hooks/useSite';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ const linkClass =
   'inline-flex min-h-11 items-center gap-2 rounded-sm px-3 font-semibold text-ink hover:bg-surface-subtle';
 
 export function SiteLayout() {
+  const site = useSite();
   return (
     <div className="flex min-h-dvh flex-col bg-page">
       <a
@@ -33,11 +35,11 @@ export function SiteLayout() {
         <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center font-display text-xl font-bold tracking-[0.02em] uppercase"
+            className="inline-flex min-h-11 min-w-0 items-center wrap-anywhere font-display text-xl font-bold tracking-[0.02em] uppercase"
           >
-            {t.brand}
+            {site.data?.name ?? t.brand}
           </Link>
-          <AccountArea />
+          <AccountArea registrationOpen={site.data?.registrationOpen !== false} />
         </div>
       </header>
       {/* S1.4-P3: for a signed-in rider whose email is not confirmed yet (G2). */}
@@ -47,7 +49,7 @@ export function SiteLayout() {
   );
 }
 
-function AccountArea() {
+function AccountArea({ registrationOpen }: { registrationOpen: boolean }) {
   const session = useRiderSession();
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -91,15 +93,17 @@ function AccountArea() {
               {t.header.signIn}
             </Link>
           </li>
-          <li>
-            <Link
-              to="/sign-up"
-              className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-crimson bg-crimson px-3 font-semibold text-white hover:bg-crimson-deep"
-            >
-              <UserPlus aria-hidden="true" size={20} strokeWidth={1.75} />
-              {t.header.signUp}
-            </Link>
-          </li>
+          {registrationOpen && (
+            <li>
+              <Link
+                to="/sign-up"
+                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-crimson bg-crimson px-3 font-semibold text-white hover:bg-crimson-deep"
+              >
+                <UserPlus aria-hidden="true" size={20} strokeWidth={1.75} />
+                {t.header.signUp}
+              </Link>
+            </li>
+          )}
         </ul>
       )}
     </nav>

@@ -1,3 +1,4 @@
+import { useSiteTime } from '../site/hooks/useSiteTime';
 import { useQueryClient } from '@tanstack/react-query';
 import { Monitor, Smartphone } from 'lucide-react';
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import { Dialog } from '../../components/Dialog';
 import { StatusPanel } from '../../components/StatusPanel';
 import { errorText, t } from '../../i18n/en';
 import { ApiError } from '../../lib/api/client';
-import { deviceName, isPhone, nepalTime } from './devices';
+import { deviceName, isPhone } from './devices';
 import { accountApi, refreshSession, useDevices, useRiderSession, type Device } from './session';
 
 // Devices (S1.4-P8, D1): where this rider is signed in, from GET /me/sessions, read fresh when the page opens.
@@ -25,6 +26,7 @@ export function DevicesList() {
 }
 
 function Devices({ list, reload }: { list: Device[]; reload: () => Promise<unknown> }) {
+  const formatTime = useSiteTime();
   const session = useRiderSession();
   const client = useQueryClient();
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -85,8 +87,8 @@ function Devices({ list, reload }: { list: Device[]; reload: () => Promise<unkno
                       </span>
                     )}
                   </p>
-                  <p className="text-sm text-muted">{t.devices.signedIn(nepalTime(d.createdAt))}</p>
-                  <p className="text-sm text-muted">{t.devices.lastActive(nepalTime(d.lastSeenAt))}</p>
+                  <p className="text-sm text-muted">{t.devices.signedIn(formatTime(d.createdAt))}</p>
+                  <p className="text-sm text-muted">{t.devices.lastActive(formatTime(d.lastSeenAt))}</p>
                   {d.current && <p className="mt-1 text-sm text-muted">{t.devices.thisDeviceNote}</p>}
                 </div>
               </div>

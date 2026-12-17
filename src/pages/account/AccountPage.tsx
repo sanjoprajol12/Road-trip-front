@@ -1,3 +1,4 @@
+import { Claims } from '../../features/account/Claims';
 import { ActivityList } from '../../features/account/ActivityList';
 import { DevicesList } from '../../features/account/DevicesList';
 import { ChangePasswordForm } from '../../features/account/ChangePasswordForm';
@@ -49,6 +50,7 @@ export function Component() {
             <ActivityList />
           </div>
         </section>
+        <Claims />
       </RequireRider>
     </main>
   );

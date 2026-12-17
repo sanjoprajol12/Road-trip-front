@@ -70,16 +70,28 @@ describe('SiteLayout header (S1.4-P1)', () => {
   it('shows no account links until the session is known', async () => {
     // A session request that has not answered yet.
     let release: () => void = () => undefined;
-    vi.spyOn(globalThis, 'fetch').mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          release = () => resolve(session(null)());
-        }),
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) =>
+      String(input).endsWith('/site')
+        ? Promise.resolve(json(200, { data: { registrationOpen: true } }))
+        : new Promise((resolve) => {
+            release = () => resolve(session(null)());
+          }),
     );
     renderAt('/', <SiteLayout />);
     expect(screen.queryByRole('navigation', { name: 'Site' })).toBeNull();
     release();
     expect(await screen.findByRole('navigation', { name: 'Site' })).toBeInTheDocument();
+  });
+
+  it('uses the configured name and hides registration when closed', async () => {
+    mockApi({
+      'GET /auth/session': session(null),
+      'GET /site': () => json(200, { data: { name: 'Ride East', registrationOpen: false } }),
+    });
+    renderAt('/', <SiteLayout />);
+    expect(await screen.findByRole('link', { name: 'Ride East' })).toHaveAttribute('href', '/');
+    await screen.findByRole('link', { name: 'Sign in' });
+    expect(screen.queryByRole('link', { name: 'Create an account' })).toBeNull();
   });
 
   it('shows a name as text', async () => {

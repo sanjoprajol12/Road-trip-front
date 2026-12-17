@@ -1,3 +1,4 @@
+import {previewAuthorization} from '../../app/preview';
 // The only place that talks HTTP (SYSTEM_ARCHITECTURE §5). Same-origin: the host proxies /api to the backend.
 export class ApiError extends Error {
   constructor(
@@ -19,6 +20,8 @@ type ErrorBody = {
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   let res: Response;
   try {
+    const auth=previewAuthorization();
+    if(auth && !init.method) init.headers={...init.headers,Authorization:auth};
     res = await fetch(`/api/v1${path}`, { credentials: 'same-origin', ...init });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
