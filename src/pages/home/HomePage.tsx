@@ -1,3 +1,7 @@
+import { content } from '../../i18n/content';
+import { PublishedBlocks } from './PublishedBlocks';
+import { travel } from '../../i18n/travel';
+import { roads } from '../../i18n/roads';
 import { Link } from 'react-router';
 import { destinations } from '../../i18n/destinations';
 import { useSite } from '../../features/site/hooks/useSite';
@@ -27,6 +31,31 @@ export function Component() {
       >
         {destinations.browse}
       </Link>
+      <Link
+        className="ml-4 inline-flex min-h-11 items-center px-4 font-semibold text-crimson-deep underline"
+        to="/routes"
+      >
+        {roads.title}
+      </Link>
+      <Link
+        className="inline-flex min-h-11 items-center px-4 font-semibold text-crimson-deep underline"
+        to="/places"
+      >
+        {travel.places}
+      </Link>
+      <Link
+        className="inline-flex min-h-11 items-center px-4 font-semibold text-crimson-deep underline"
+        to="/events"
+      >
+        {travel.events}
+      </Link>
+      <Link
+        className="inline-flex min-h-11 items-center px-4 font-semibold text-crimson-deep underline"
+        to="/library"
+      >
+        {content.library}
+      </Link>
+      <PublishedBlocks />
       {(settings?.contactEmail || settings?.contactPhone || settings?.address) && (
         <section aria-labelledby="contact-heading" className="mt-10">
           <h2 id="contact-heading" className="font-semibold">

@@ -277,6 +277,8 @@ export const en = {
     csrf_failed: 'Your session token is out of date. Reload the page and try again.',
     validation_failed: 'Some fields need attention.',
     conflict: 'Some fields need attention.',
+    invalid_journey:
+      'Choose up to 40 segments, including the original. Remove any segments that are no longer published.',
     generic: 'Something went wrong. Please try again.',
   } as Record<string, string>,
 } as const;

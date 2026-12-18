@@ -1,3 +1,4 @@
+import { useComparison } from '../../features/roads/Compare';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { StatusPanel } from '../../components/StatusPanel';
@@ -5,6 +6,7 @@ import { destinations as s } from '../../i18n/destinations';
 import { apiGet } from '../../lib/api/client';
 import type { components } from '../../lib/api/schema';
 export function Component() {
+  const compare = useComparison('destinations');
   const [params, set] = useSearchParams();
   const offset = Math.max(0, parseInt(params.get('offset') ?? '0') || 0);
   const q = useQuery({
@@ -62,13 +64,14 @@ export function Component() {
           {s.browse}
         </button>
       </form>
+      {compare.panel}
       {q.isPending && <StatusPanel kind="loading" message={s.loading} />}
       {q.isError && <StatusPanel kind="error" error={q.error} onRetry={() => void q.refetch()} />}
       {q.data?.length === 0 && <p role="status">{s.empty}</p>}
       <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {q.data?.map((d) => (
           <li key={d.id} className="min-w-0 overflow-hidden rounded-md border border-line wrap-anywhere">
-            <Link className="block h-full hover:bg-surface-subtle" to={'/destinations/' + d.slug}>
+            <Link className="block hover:bg-surface-subtle" to={'/destinations/' + d.slug}>
               {d.imageId && (
                 <img
                   className="aspect-video w-full object-cover"
@@ -85,6 +88,7 @@ export function Component() {
                 <p className="line-clamp-3">{d.description}</p>
               </div>
             </Link>
+            {compare.toggle(d)}
           </li>
         ))}
       </ul>

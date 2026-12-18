@@ -1,0 +1,10 @@
+{
+  "name": "My Ride Nepal Offline Ride Pack",
+  "short_name": "Ride Pack",
+  "display": "standalone",
+  "start_url": "./index.html",
+  "scope": "./",
+  "background_color": "#faf9f6",
+  "theme_color": "#952137",
+  "icons": [{ "src": "./mark.svg", "type": "image/svg+xml", "sizes": "any" }]
+}

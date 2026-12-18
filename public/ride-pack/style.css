@@ -1,0 +1,55 @@
+body {
+  margin: 0;
+  background: #faf9f6;
+  color: #172433;
+  font: 1rem/1.55 system-ui;
+}
+main {
+  max-width: 42rem;
+  margin: auto;
+  padding: 2rem 1rem;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 2.4rem;
+  line-height: 1.05;
+}
+a {
+  color: #952137;
+}
+form,
+article {
+  background: white;
+  padding: 1.25rem;
+  border: 1px solid #b6c0c7;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+input,
+select,
+button {
+  padding: 0.65rem;
+  font: inherit;
+  border-radius: 0.25rem;
+  border: 1px solid #405265;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.3rem 0 1rem;
+}
+button {
+  cursor: pointer;
+  margin: 0.25rem 0;
+  background: white;
+  color: #172433;
+}
+button:first-of-type {
+  background: #952137;
+  color: white;
+}
+article p {
+  white-space: pre-line;
+}

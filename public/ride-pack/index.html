@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Offline Ride Pack · My Ride Nepal</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./reader.js"></script>
+  </head>
+  <body>
+    <main>
+      <a href="/trips">My rides</a>
+      <h1>Offline Ride Pack</h1>
+      <p>
+        These are saved copies. Check for changes online before leaving. My Ride Nepal does not monitor rides
+        or dispatch help.
+      </p>
+      <p id="message" role="status"></p>
+      <form>
+        <label>Snapshot<select required id="pack"></select></label
+        ><label>Offline passphrase<input type="password" required autocomplete="off" minlength="12" /></label>
+        <button>Open ride plan</button> <button type="button" id="lock">Lock</button>
+        <button type="button" id="remove">Remove copy</button>
+      </form>
+      <article hidden></article>
+    </main>
+  </body>
+</html>

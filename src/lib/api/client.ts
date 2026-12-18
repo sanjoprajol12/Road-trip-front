@@ -58,11 +58,12 @@ export function apiSend<T>(
   csrfToken?: string | null,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const multipart=body instanceof FormData;
+  if (body !== undefined&&!multipart) headers['Content-Type'] = 'application/json';
   if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
   return request<T>(path, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: multipart?body:body === undefined ? undefined : JSON.stringify(body),
   });
 }

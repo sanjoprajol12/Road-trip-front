@@ -1,3 +1,5 @@
+import { Privacy, ExpertReviews } from '../../features/account/Privacy';
+import { Inbox } from '../../features/account/Inbox';
 import { Claims } from '../../features/account/Claims';
 import { ActivityList } from '../../features/account/ActivityList';
 import { DevicesList } from '../../features/account/DevicesList';
@@ -50,7 +52,10 @@ export function Component() {
             <ActivityList />
           </div>
         </section>
+        <Inbox />
         <Claims />
+        <ExpertReviews />
+        <Privacy />
       </RequireRider>
     </main>
   );

@@ -22,7 +22,15 @@ export async function latestEmailTo(
       const msg = (await (await fetch(`${base}/api/v1/message/${messages[0]!.ID}`)).json()) as {
         Subject: string;
         Text: string;
+        HTML: string;
       };
+      for (const path of ['/verify-email', '/reset-password']) {
+        if (!msg.Text.includes(path + '#token=')) continue;
+        const link = linkIn(msg.Text, path);
+        if (!msg.HTML?.includes('href="' + link + '"')) {
+          throw new Error('The HTML action and plain-text account link must match.');
+        }
+      }
       return { subject: msg.Subject, text: msg.Text };
     }
     if (Date.now() > deadline) throw new Error(`no email to ${to} within ${timeoutMs} ms`);

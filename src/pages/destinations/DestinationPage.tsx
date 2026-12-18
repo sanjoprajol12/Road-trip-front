@@ -1,3 +1,4 @@
+import { Related } from '../../features/roads/Related';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { lazy, Suspense } from 'react';
@@ -6,7 +7,7 @@ import { destinations as s } from '../../i18n/destinations';
 import { apiGet, ApiError } from '../../lib/api/client';
 import type { components } from '../../lib/api/schema';
 import { Component as NotFound } from '../not-found/NotFoundPage';
-const MapView = lazy(() => import('../../features/destinations/LocationMap'));
+export const MapView = lazy(() => import('../../features/destinations/LocationMap'));
 export function Component() {
   const { slug } = useParams();
   const q = useQuery({
@@ -65,6 +66,7 @@ export function Component() {
           <Suspense fallback={<p>{s.loading}</p>}>
             <MapView latitude={d.latitude} longitude={d.longitude} />
           </Suspense>
+          <Related id={d.id} />
         </article>
       )}
     </main>

@@ -1,3 +1,4 @@
+import { travel } from '../i18n/travel';
 import { useSite } from '../features/site/hooks/useSite';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleUser, LogIn, LogOut, UserPlus } from 'lucide-react';
@@ -71,6 +72,9 @@ function AccountArea({ registrationOpen }: { registrationOpen: boolean }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <p className="text-sm text-muted">{t.header.signedInAs(rider.displayName)}</p>
           {/* S1.4-P6: the account pages. */}
+          <Link to="/trips" className={linkClass}>
+            {travel.trips}
+          </Link>
           <Link to="/account" className={linkClass}>
             <CircleUser aria-hidden="true" size={20} strokeWidth={1.75} />
             {t.header.account}
