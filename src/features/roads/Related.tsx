@@ -10,9 +10,9 @@ type Road = components['schemas']['RoadSummary'];
 type Point = components['schemas']['ServicePoint'];
 export function Summary({ road }: { road: Road }) {
   return (
-    <article className="border-t border-line py-5">
+    <article className="space-y-2 py-5 wrap-anywhere">
       <h3 className="font-display text-2xl font-semibold">
-        <Link className="text-crimson-deep underline" to={'/routes/' + road.slug}>
+        <Link className="text-crimson-deep hover:underline" to={'/routes/' + road.slug}>
           {road.name}
         </Link>
       </h3>

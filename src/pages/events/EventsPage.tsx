@@ -1,3 +1,7 @@
+import { Link } from 'react-router';
+import { PageMetadata } from '../../features/site/PageMetadata';
+import { DirectoryIntro } from '../../features/site/FrontImage';
+import { useSite } from '../../features/site/hooks/useSite';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { StatusPanel } from '../../components/StatusPanel';
@@ -11,9 +15,11 @@ import { travel as s } from '../../i18n/travel';
 import { roads as r } from '../../i18n/roads';
 import { destinations as d } from '../../i18n/destinations';
 type EventData = components['schemas']['RideEvent'];
+type RouteOption = Pick<components['schemas']['RoadSummary'], 'id' | 'name'>;
 const path = '/me/events';
 const field = 'mt-1 block min-h-11 w-full rounded-sm border border-ink p-2';
 export function Component() {
+  const front = useSite().data?.front;
   const { rider, send, busy, error } = useTravelActions();
   const [mine, show] = useState(false),
     [offset, page] = useState(0);
@@ -35,9 +41,19 @@ export function Component() {
     enabled: !!rider,
     gcTime: 0,
   });
+  const [selectedRoute, setSelectedRoute] = useState<RouteOption>();
+  const [formRevision, refreshForm] = useState(0);
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-10 wrap-anywhere sm:px-8">
-      <h1 className="mb-6 font-display text-5xl font-bold uppercase">{own ? s.myEvents : s.events}</h1>
+      <PageMetadata
+        path={own ? undefined : '/events'}
+        title={front?.labels?.events ?? s.events}
+        description={front?.copy?.eventsIntro}
+      />
+      <h1 className="mb-6 font-display text-5xl font-bold uppercase">
+        {own ? s.myEvents : (front?.labels?.events ?? s.events)}
+      </h1>
+      <DirectoryIntro page="events" />
       {rider && (
         <Button
           variant="secondary"
@@ -64,12 +80,15 @@ export function Component() {
                 {
                   ...data,
                   capacity: Number(data.capacity),
+                  routeId: selectedRoute?.id,
                   starts: new Date(String(data.starts)).toISOString(),
                   private: !!data.private,
                   approval: !!data.approval,
                 },
                 () => {
                   form.reset();
+                  setSelectedRoute(undefined);
+                  refreshForm((revision) => revision + 1);
                   show(true);
                   page(0);
                 },
@@ -92,6 +111,11 @@ export function Component() {
               {s.starts}
               <input className={field} type="datetime-local" name="starts" required />
             </label>
+            <EventRoutePicker
+              key={formRevision}
+              selectedRoute={selectedRoute}
+              setSelectedRoute={setSelectedRoute}
+            />
             <label>
               {s.capacity}
               <input className={field} type="number" name="capacity" min="1" max="500" required />
@@ -128,9 +152,77 @@ export function Component() {
     </main>
   );
 }
+function EventRoutePicker({
+  selectedRoute,
+  setSelectedRoute,
+}: {
+  selectedRoute?: RouteOption;
+  setSelectedRoute: (route?: RouteOption) => void;
+}) {
+  const [routeSearch, setRouteSearch] = useState('');
+  const routeQuery = routeSearch.trim();
+  const routeOptions = useQuery({
+    queryKey: ['event-route-options', routeQuery],
+    queryFn: ({ signal }) =>
+      apiGet<{ data: RouteOption[] }>('/routes?' + new URLSearchParams({ q: routeQuery }), signal).then(
+        (result) => result.data,
+      ),
+    enabled: routeQuery.length >= 2 && !selectedRoute,
+  });
+  return (
+    <div>
+      {selectedRoute ? (
+        <p className="flex flex-wrap items-center gap-2">
+          {s.eventRoute} · {selectedRoute.name}
+          <Button variant="quiet" onClick={() => setSelectedRoute(undefined)}>
+            {s.removeEventRoute}
+          </Button>
+        </p>
+      ) : (
+        <>
+          <label className="block">
+            {s.eventRouteOptional}
+            <input
+              className={field + ' w-full'}
+              value={routeSearch}
+              maxLength={120}
+              onChange={(e) => setRouteSearch(e.target.value)}
+              placeholder={s.eventRouteSearch}
+            />
+          </label>
+          {routeQuery.length >= 2 &&
+            (routeOptions.isPending ? (
+              <p role="status">{r.loading}</p>
+            ) : routeOptions.isError ? (
+              <StatusPanel
+                kind="error"
+                error={routeOptions.error}
+                onRetry={() => void routeOptions.refetch()}
+              />
+            ) : routeOptions.data.length === 0 ? (
+              <p role="status">{s.noEventRoutes}</p>
+            ) : (
+              <ul className="mt-2 max-h-48 overflow-y-auto">
+                {routeOptions.data.map((route) => (
+                  <li key={route.id}>
+                    <Button variant="quiet" onClick={() => setSelectedRoute(route)}>
+                      {route.name}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function EventCard({ event: v, eligible }: { event: EventData; eligible: boolean }) {
   const { rider, send, busy, error } = useTravelActions();
   const format = useSiteTime();
+  const [newRoute, setNewRoute] = useState<RouteOption>();
+  const [editingRoute, setEditingRoute] = useState(false);
   const [confirm, ask] = useState(false);
   const url = path + '/' + v.id;
   const active = v.status === 'published';
@@ -148,6 +240,12 @@ export function EventCard({ event: v, eligible }: { event: EventData; eligible: 
   function status(action: string, extra: object = {}) {
     void send('POST', url + '/status', { action, ...extra });
   }
+  function saveRoute(routeId: string | null) {
+    void send('PUT', url + '/route', { routeId }, () => {
+      setNewRoute(undefined);
+      setEditingRoute(false);
+    });
+  }
   return (
     <article className="my-6 space-y-3 rounded-md border border-line p-5">
       <p className="font-semibold text-muted">
@@ -155,6 +253,18 @@ export function EventCard({ event: v, eligible }: { event: EventData; eligible: 
       </p>
       <h2 className="font-display text-3xl font-bold">{v.name}</h2>
       <p className="whitespace-pre-line">{v.description}</p>
+      {v.route && (
+        <p>
+          {s.eventRoute} ·{' '}
+          <Link
+            className="font-semibold text-crimson-deep underline"
+            to={'/routes/' + encodeURIComponent(v.route.slug)}
+          >
+            {v.route.name}
+          </Link>
+        </p>
+      )}
+
       <p>
         {s.meeting} · {v.meeting}
       </p>
@@ -197,6 +307,39 @@ export function EventCard({ event: v, eligible }: { event: EventData; eligible: 
         <details>
           <summary className="cursor-pointer font-semibold text-crimson-deep">{s.host}</summary>
           <div className="mt-4 grid max-w-xl gap-4">
+            {future && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  aria-expanded={editingRoute}
+                  disabled={busy}
+                  onClick={() => setEditingRoute(!editingRoute)}
+                >
+                  {s.changeEventRoute}
+                </Button>
+                {editingRoute && (
+                  <div className="w-full space-y-3">
+                    <EventRoutePicker selectedRoute={newRoute} setSelectedRoute={setNewRoute} />
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        disabled={busy || !newRoute}
+                        onClick={() => {
+                          if (newRoute) saveRoute(newRoute.id);
+                        }}
+                      >
+                        {s.saveEventRoute}
+                      </Button>
+                      {!newRoute && v.route && (
+                        <Button variant="secondary" disabled={busy} onClick={() => saveRoute(null)}>
+                          {s.removeEventRoute}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {!active && (
               <Button disabled={busy} onClick={() => status('publish')}>
                 {r.approve}

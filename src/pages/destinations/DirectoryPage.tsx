@@ -1,3 +1,6 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
+import { DirectoryIntro } from '../../features/site/FrontImage';
+import { useSite } from '../../features/site/hooks/useSite';
 import { useComparison } from '../../features/roads/Compare';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -6,6 +9,7 @@ import { destinations as s } from '../../i18n/destinations';
 import { apiGet } from '../../lib/api/client';
 import type { components } from '../../lib/api/schema';
 export function Component() {
+  const front = useSite().data?.front;
   const compare = useComparison('destinations');
   const [params, set] = useSearchParams();
   const offset = Math.max(0, parseInt(params.get('offset') ?? '0') || 0);
@@ -23,10 +27,16 @@ export function Component() {
   }
   return (
     <main id="main" className="mx-auto w-full max-w-[78rem] px-4 py-12 sm:px-8">
-      <h1 className="font-display text-5xl font-bold uppercase">{s.title}</h1>
+      <PageMetadata
+        path="/destinations"
+        title={front?.labels?.destinations ?? s.title}
+        description={front?.copy?.destinationsIntro}
+      />
+      <h1 className="font-display text-5xl font-bold uppercase">{front?.labels?.destinations ?? s.title}</h1>
+      <DirectoryIntro page="destinations" />
       <form
         key={params.toString()}
-        className="my-8 flex flex-wrap gap-4"
+        className="my-6 grid gap-4 rounded-md bg-surface-subtle p-5 md:grid-cols-[2fr_1fr_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           const p = new URLSearchParams();
@@ -38,7 +48,7 @@ export function Component() {
           {s.search}
           <input
             type="search"
-            className="mt-1 block min-h-11 w-full rounded-sm border border-ink px-3"
+            className="mt-1 block min-h-11 w-full rounded-md border border-line-strong bg-page px-3"
             maxLength={100}
             name="q"
             defaultValue={params.get('q') ?? ''}
@@ -49,7 +59,7 @@ export function Component() {
           <select
             name="province"
             defaultValue={params.get('province') ?? ''}
-            className="mt-1 block min-h-11 rounded-sm border border-ink px-3"
+            className="mt-1 block min-h-11 rounded-md border border-line-strong bg-page px-3"
           >
             <option value="">{s.all}</option>
             {s.provinces.map((p) => (
@@ -58,7 +68,7 @@ export function Component() {
           </select>
         </label>
         <button
-          className="min-h-11 self-end rounded-sm bg-crimson px-6 font-semibold text-white"
+          className="min-h-11 self-end rounded-md bg-crimson hover:bg-crimson-deep px-6 font-semibold text-white"
           type="submit"
         >
           {s.browse}
@@ -70,7 +80,10 @@ export function Component() {
       {q.data?.length === 0 && <p role="status">{s.empty}</p>}
       <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {q.data?.map((d) => (
-          <li key={d.id} className="min-w-0 overflow-hidden rounded-md border border-line wrap-anywhere">
+          <li
+            key={d.id}
+            className="flex min-w-0 flex-col justify-between overflow-hidden rounded-md border border-line wrap-anywhere"
+          >
             <Link className="block hover:bg-surface-subtle" to={'/destinations/' + d.slug}>
               {d.imageId && (
                 <img
@@ -88,7 +101,7 @@ export function Component() {
                 <p className="line-clamp-3">{d.description}</p>
               </div>
             </Link>
-            {compare.toggle(d)}
+            <div className="border-t border-line bg-surface-subtle">{compare.toggle(d)}</div>
           </li>
         ))}
       </ul>

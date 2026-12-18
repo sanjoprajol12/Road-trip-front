@@ -1,3 +1,4 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
 import { Experience } from '../../features/roads/Experience';
 import { Flag } from '../../features/roads/Flag';
 import { fuelGaps } from '../../features/roads/fuelGaps';
@@ -35,7 +36,13 @@ export function Component() {
       ).then((r) => r.data),
     enabled: !!q.data,
   });
-  if (q.error instanceof ApiError && q.error.status === 404) return <NotFound />;
+  if (q.error instanceof ApiError && q.error.status === 404)
+    return (
+      <>
+        <PageMetadata />
+        <NotFound />
+      </>
+    );
   const d = q.data;
   const selected: string[] =
     d && ride?.version === d.version && Array.isArray(ride.segments)
@@ -43,6 +50,7 @@ export function Component() {
       : [];
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-10 wrap-anywhere sm:px-8">
+      <PageMetadata title={d?.name} path={d && '/routes/' + encodeURIComponent(d.slug)} />
       <Link className="font-semibold text-crimson-deep underline" to="/routes">
         {s.title}
       </Link>

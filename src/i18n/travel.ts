@@ -1,4 +1,12 @@
 export const travel = {
+  eventRoute: 'Ride route',
+  eventRouteOptional: 'Ride route (optional)',
+  eventRouteSearch: 'Search published routes by name',
+  removeEventRoute: 'Remove route',
+  changeEventRoute: 'Change ride route',
+  saveEventRoute: 'Save ride route',
+  noEventRoutes: 'No published routes match.',
+
   expenseCategories: {
     fuel: 'Fuel',
     food: 'Food',
@@ -135,5 +143,6 @@ export const travel = {
     attended: 'Attended',
     absent: 'Absent',
     announcement: 'New announcement',
+    'route-changed': 'Ride route changed',
   },
 } as const;

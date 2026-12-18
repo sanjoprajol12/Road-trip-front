@@ -1,3 +1,6 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
+import { DirectoryIntro } from '../../features/site/FrontImage';
+import { useSite } from '../../features/site/hooks/useSite';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
@@ -12,6 +15,7 @@ import { destinations as d } from '../../i18n/destinations';
 import { roads as r } from '../../i18n/roads';
 const field = 'mt-1 block min-h-11 w-full rounded-sm border border-ink p-2';
 export function Component() {
+  const front = useSite().data?.front;
   const [params, set] = useSearchParams();
   const route = params.get('route');
   const offset = Number(params.get('offset') ?? 0);
@@ -34,7 +38,15 @@ export function Component() {
   }
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-12 wrap-anywhere sm:px-8">
-      <h1 className="font-display text-5xl font-bold">{route ? s.along : s.places}</h1>
+      <PageMetadata
+        path="/places"
+        title={front?.labels?.places ?? s.places}
+        description={front?.copy?.placesIntro}
+      />
+      <h1 className="font-display text-5xl font-bold">
+        {route ? s.along : (front?.labels?.places ?? s.places)}
+      </h1>
+      <DirectoryIntro page="places" />
       <form
         key={params.toString()}
         className="my-6 flex flex-wrap items-end gap-3"

@@ -1,3 +1,6 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
+import { DirectoryIntro } from '../../features/site/FrontImage';
+import { useSite } from '../../features/site/hooks/useSite';
 import { Matches } from '../../features/roads/Matches';
 import { useComparison } from '../../features/roads/Compare';
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +13,7 @@ import { apiGet } from '../../lib/api/client';
 import type { components } from '../../lib/api/schema';
 
 export function Component() {
+  const front = useSite().data?.front;
   const compare = useComparison('routes');
   const [params, set] = useSearchParams();
   const start = Number(params.get('offset') ?? 0);
@@ -20,19 +24,25 @@ export function Component() {
         (r) => r.data,
       ),
   });
-  const field = 'mt-1 block min-h-11 w-full rounded-sm border border-ink px-3';
+  const field = 'mt-1 block min-h-11 w-full rounded-md border border-line-strong bg-page px-3';
   function move(offset: number) {
     const p = new URLSearchParams(params);
     p.set('offset', String(offset));
     set(p);
   }
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl px-4 py-12 wrap-anywhere sm:px-8">
-      <h1 className="font-display text-5xl font-bold uppercase">{s.title}</h1>
+    <main id="main" className="mx-auto w-full max-w-[78rem] px-4 py-12 wrap-anywhere sm:px-8">
+      <PageMetadata
+        path="/routes"
+        title={front?.labels?.routes ?? s.title}
+        description={front?.copy?.routesIntro}
+      />
+      <h1 className="font-display text-5xl font-bold uppercase">{front?.labels?.routes ?? s.title}</h1>
+      <DirectoryIntro page="routes" />
       <Matches toggle={compare.toggle} />
       <form
         key={params.toString()}
-        className="my-6 flex flex-wrap items-end gap-4"
+        className="my-6 grid gap-4 rounded-md bg-surface-subtle p-5 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_1fr_1fr_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           const p = new URLSearchParams();
@@ -40,7 +50,7 @@ export function Component() {
           set(p);
         }}
       >
-        <label>
+        <label className="min-w-0 font-semibold">
           {d.province}
           <select name="province" className={field} defaultValue={params.get('province') ?? ''}>
             <option value="">{d.all}</option>
@@ -49,7 +59,7 @@ export function Component() {
             ))}
           </select>
         </label>
-        <label>
+        <label className="min-w-0 font-semibold">
           {s.difficulty}
           <select name="difficulty" className={field} defaultValue={params.get('difficulty') ?? ''}>
             <option value="">{s.any}</option>
@@ -60,7 +70,7 @@ export function Component() {
             ))}
           </select>
         </label>
-        <label>
+        <label className="min-w-0 font-semibold">
           {s.max}
           <input
             name="maxKm"
@@ -71,19 +81,28 @@ export function Component() {
             defaultValue={params.get('maxKm') ?? ''}
           />
         </label>
-        <button className="min-h-11 rounded-sm bg-crimson px-4 font-semibold text-white">{s.filter}</button>
+        <button className="min-h-11 rounded-md bg-crimson px-6 hover:bg-crimson-deep font-semibold text-white">
+          {s.filter}
+        </button>
       </form>
       {compare.panel}
       <p className="mb-4 text-muted">{s.levelHint}</p>
       {q.isPending && <StatusPanel kind="loading" message={s.loading} />}
       {q.isError && <StatusPanel kind="error" error={q.error} onRetry={() => void q.refetch()} />}
       {q.data?.length === 0 && <p>{s.empty}</p>}
-      {q.data?.map((road) => (
-        <div key={road.id}>
-          <Summary road={road} />
-          {compare.toggle(road)}
-        </div>
-      ))}
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {q.data?.map((road) => (
+          <div
+            key={road.id}
+            className="flex min-w-0 flex-col justify-between rounded-md border border-line bg-page hover:border-line-strong"
+          >
+            <div className="px-5">
+              <Summary road={road} />
+            </div>
+            <div className="border-t border-line bg-surface-subtle">{compare.toggle(road)}</div>
+          </div>
+        ))}
+      </div>
       {start > 0 && (
         <button className="min-h-11 px-3 underline" onClick={() => move(Math.max(0, start - 20))}>
           {s.previous}

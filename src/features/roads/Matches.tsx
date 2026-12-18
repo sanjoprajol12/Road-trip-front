@@ -81,8 +81,8 @@ function MatchForm({
   });
   const field = 'block w-full min-h-11 rounded-sm border p-2';
   return (
-    <details className="mt-6 border-y border-line py-3">
-      <summary className="cursor-pointer py-2 text-xl font-semibold">{s.suggest}</summary>
+    <details className="mt-6 rounded-md border-l-4 border-crimson bg-crimson-wash px-5 py-2">
+      <summary className="cursor-pointer py-2 text-xl font-semibold text-crimson-deep">{s.suggest}</summary>
       <p className="my-3">{s.rules}</p>
       {signedIn && (
         <div className="mb-3">

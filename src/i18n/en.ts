@@ -4,6 +4,8 @@
 import { ApiError } from '../lib/api/client';
 
 export const en = {
+  reveal: 'Show password',
+  conceal: 'Hide password',
   brand: 'My Ride Nepal',
   maintenance: {
     title: 'We’re updating the site',
@@ -17,6 +19,8 @@ export const en = {
 
   header: {
     label: 'Site',
+    menu: 'Menu',
+    explore: 'Explore Nepal',
     account: 'Your account',
     signIn: 'Sign in',
     signUp: 'Create an account',
@@ -34,11 +38,14 @@ export const en = {
   },
 
   home: {
+    explore: 'Explore Nepal',
+    places: 'Discover stops along the way.',
+    events: 'Find upcoming rides and meetups.',
+    guides: 'Read practical advice for your trip.',
     contact: 'Contact',
     eyebrow: 'My Ride Nepal',
     title: 'Plan better. Ride prepared.',
-    intro:
-      'Motorcycle travel planning and dated rider knowledge for Nepal. This website is under construction.',
+    intro: 'Explore routes, check recent road reports and plan your next ride across Nepal.',
     statusHeading: 'Service status',
   },
 

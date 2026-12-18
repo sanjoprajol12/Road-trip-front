@@ -35,10 +35,11 @@ test('sign-in: a wrong password, then the right one; the header shows the rider;
   await page.getByLabel('Password').press('Enter');
   await expect(page).toHaveURL(/\/$/);
   const nav = page.getByRole('navigation', { name: 'Site' });
-  await expect(nav.getByText(`Signed in as ${rider.displayName}`)).toBeVisible();
+  await expect(nav.getByRole('button', { name: `Signed in as ${rider.displayName}` })).toBeVisible();
   for (const url of requests) expect(decodeURIComponent(url)).not.toContain(f.password);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 
+  await nav.getByRole('button', { name: /^Signed in as/ }).click();
   await nav.getByRole('button', { name: 'Sign out' }).click();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
   expect((await (await page.request.get('/api/v1/auth/session')).json()).data.rider).toBeNull();
@@ -59,6 +60,7 @@ test('sign-in: returns to the page asked for, on this site only', async ({ page 
   // Another site in `next` is ignored: the home page instead.
   // Wait for sign-out to finish: leaving the page at once can cut the request off (seen in Firefox).
   const nav = page.getByRole('navigation', { name: 'Site' });
+  await nav.getByRole('button', { name: /^Signed in as/ }).click();
   await nav.getByRole('button', { name: 'Sign out' }).click();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.goto(`/sign-in?next=${encodeURIComponent('//example.com/x')}`);

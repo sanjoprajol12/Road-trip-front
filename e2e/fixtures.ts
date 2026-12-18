@@ -16,6 +16,14 @@ export interface RiderSet {
   riders: {
     header: FixtureRider;
     existing: FixtureRider;
+    ridepack: FixtureRider;
+    experience: FixtureRider;
+    draft: FixtureRider;
+    journey: FixtureRider;
+    observation: FixtureRider;
+    serviceflag: FixtureRider;
+    inboxprefs: FixtureRider;
+
     signin: FixtureRider;
     next: FixtureRider;
     /** Status deactivated: sign-in is refused with its own message (S1.4-P4). */

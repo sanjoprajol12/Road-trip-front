@@ -36,10 +36,15 @@ describe('SiteLayout header (S1.4-P1)', () => {
     mockApi({ 'GET /auth/session': session(rider) });
     renderAt('/', <SiteLayout />);
     const nav = await screen.findByRole('navigation', { name: 'Site' });
-    expect(within(nav).getByText('Signed in as Pema Sherpa')).toBeInTheDocument();
+    const trigger = within(nav).getByRole('button', { name: 'Signed in as Pema Sherpa' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(trigger);
     expect(within(nav).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Your account' })).toHaveAttribute('href', '/account');
     expect(within(nav).queryByRole('link', { name: 'Sign in' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
     // The email stays private: the header shows only the display name.
     expect(nav).not.toHaveTextContent('pema@example.test');
   });
@@ -50,7 +55,8 @@ describe('SiteLayout header (S1.4-P1)', () => {
       'POST /auth/logout': () => json(204, null),
     });
     renderAt('/', <SiteLayout />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Signed in as/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
     const logout = calls.find((c) => c.key === 'POST /auth/logout')!;
     expect((logout.init.headers as Record<string, string>)['X-CSRF-Token']).toBe('c1');
@@ -63,7 +69,8 @@ describe('SiteLayout header (S1.4-P1)', () => {
       'POST /auth/logout': () => json(401, { error: { code: 'unauthenticated', message: 'x' } }),
     });
     renderAt('/', <SiteLayout />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Signed in as/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
   });
 
@@ -97,7 +104,28 @@ describe('SiteLayout header (S1.4-P1)', () => {
   it('shows a name as text', async () => {
     mockApi({ 'GET /auth/session': session({ ...rider, displayName: '<b>Bold</b>' }) });
     renderAt('/', <SiteLayout />);
-    expect(await screen.findByText('Signed in as <b>Bold</b>')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Signed in as <b>Bold</b>' })).toBeInTheDocument();
     expect(document.querySelector('b')).toBeNull();
   });
+});
+
+it('publishes the chosen navigation order and footer text', async () => {
+  mockApi({
+    'GET /auth/session': session(null),
+    'GET /site': () =>
+      json(200, {
+        data: {
+          name: 'Road book',
+          front: {
+            labels: { events: 'Rallies', places: 'Stops' },
+            navigation: ['events', 'places'],
+            copy: { footer: 'Made in Nepal' },
+          },
+        },
+      }),
+  });
+  renderAt('/', <SiteLayout />);
+  expect(await screen.findByText('Made in Nepal')).toBeVisible();
+  const links = within(screen.getByRole('navigation', { name: 'Explore Nepal' })).getAllByRole('link');
+  expect(links.map((link) => link.textContent)).toEqual(['Rallies', 'Stops']);
 });

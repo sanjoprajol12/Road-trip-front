@@ -212,7 +212,7 @@ describe('AccountPage profile (S1.4-P6)', () => {
       'GET /me/login-activity': activity,
       'GET /me/profile': profile(),
     });
-    renderAt('/account', <AccountPage />);
+    renderAt('/account/:section?', <AccountPage />, ['/account/devices']);
     const region = await screen.findByRole('region', { name: 'Devices' });
     expect(await within(region).findByText('This device')).toBeInTheDocument();
     expect(within(region).getByText('You are not signed in anywhere else.')).toBeInTheDocument();
@@ -225,7 +225,7 @@ describe('AccountPage profile (S1.4-P6)', () => {
       'GET /me/login-activity': activity,
       'GET /me/profile': profile(),
     });
-    renderAt('/account', <AccountPage />);
+    renderAt('/account/:section?', <AccountPage />, ['/account/activity']);
     const region = await screen.findByRole('region', { name: 'Sign-in activity' });
     expect(await within(region).findByText('Signed in')).toBeInTheDocument();
   });

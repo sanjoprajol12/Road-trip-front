@@ -1,3 +1,4 @@
+import { InboxPreferences } from './InboxPreferences';
 import { MyServiceNotes } from '../roads/ServiceNotes';
 import { DraftPhotos } from '../roads/DraftPhotos';
 import { Experience } from '../../features/roads/Experience';
@@ -49,6 +50,7 @@ export function Inbox() {
   return (
     <section className="mt-10 max-w-2xl border-t border-line pt-6 wrap-anywhere">
       <h2 className="font-display text-2xl font-bold uppercase">{s.inbox}</h2>
+      <InboxPreferences key={session?.rider?.id} />
       {error !== undefined || q.isError ? <StatusPanel kind="error" error={error ?? q.error} /> : null}
       {q.data?.length === 0 && <p>{s.empty}</p>}
       {q.data?.map((n) => (

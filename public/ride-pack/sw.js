@@ -1,5 +1,5 @@
 /* global self, fetch, caches, URL */
-const cacheName = 'mrn-pack-v4';
+const cacheName = 'mrn-pack-v5';
 const assets = ['index.html', 'style.css', 'reader.js', 'manifest.webmanifest', 'mark.svg'].map(
   (file) => new URL(file, self.registration.scope).href,
 );

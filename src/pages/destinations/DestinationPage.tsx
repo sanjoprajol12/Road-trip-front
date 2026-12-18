@@ -1,3 +1,4 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
 import { Related } from '../../features/roads/Related';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
@@ -21,9 +22,22 @@ export function Component() {
   });
   const d = q.data;
   const today = new Date().toISOString().slice(0, 10);
-  if (q.error instanceof ApiError && q.error.status === 404) return <NotFound />;
+  if (q.error instanceof ApiError && q.error.status === 404)
+    return (
+      <>
+        <PageMetadata />
+        <NotFound />
+      </>
+    );
   return (
     <main id="main" className="mx-auto w-full max-w-5xl px-4 py-10 wrap-anywhere sm:px-8">
+      <PageMetadata
+        title={d?.name}
+        path={d && '/destinations/' + encodeURIComponent(d.slug)}
+        description={d?.description}
+        imageId={d?.imageId}
+        imageAlt={d?.alt}
+      />
       <Link to="/destinations" className="font-semibold text-crimson-deep underline">
         {s.title}
       </Link>

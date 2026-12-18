@@ -1,3 +1,6 @@
+import { PageMetadata } from '../../features/site/PageMetadata';
+import { DirectoryIntro } from '../../features/site/FrontImage';
+import { useSite } from '../../features/site/hooks/useSite';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -9,6 +12,7 @@ import { content as s } from '../../i18n/content';
 import { roads as r } from '../../i18n/roads';
 type Article = components['schemas']['Article'];
 export function Component() {
+  const front = useSite().data?.front;
   const [params, set] = useSearchParams();
   const kind = params.get('kind') ?? 'guide';
   const offset = Number(params.get('offset') ?? 0);
@@ -22,7 +26,13 @@ export function Component() {
   });
   return (
     <main id="main" className="mx-auto w-full max-w-4xl px-4 py-10 wrap-anywhere sm:px-8">
-      <h1 className="font-display text-4xl font-bold uppercase">{s.library}</h1>
+      <PageMetadata
+        path="/library"
+        title={front?.labels?.library ?? s.library}
+        description={front?.copy?.libraryIntro}
+      />
+      <h1 className="font-display text-4xl font-bold uppercase">{front?.labels?.library ?? s.library}</h1>
+      <DirectoryIntro page="library" />
       <p className="my-5 border-l-4 border-crimson pl-3 font-semibold">{s.warning}</p>
       <label>
         {s.kind}

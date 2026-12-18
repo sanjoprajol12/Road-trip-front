@@ -35,7 +35,7 @@ test('devices: listed with this one marked; sign out one, then every other; this
   const mac = await device(browser, MAC_UA, rider.email, f.password);
   await signInThroughApi(page, rider.email, f.password);
 
-  await page.goto('/account');
+  await page.goto('/account/devices');
   const section = page.getByRole('region', { name: 'Devices' });
   const list = section.getByRole('list', { name: 'Signed-in devices' });
   await expect(list.getByRole('listitem')).toHaveCount(3);

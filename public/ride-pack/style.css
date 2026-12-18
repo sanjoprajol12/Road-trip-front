@@ -1,7 +1,7 @@
 body {
   margin: 0;
-  background: #faf9f6;
-  color: #172433;
+  background: #f3f6f8;
+  color: #183346;
   font: 1rem/1.55 system-ui;
 }
 main {
@@ -15,14 +15,14 @@ h1 {
   line-height: 1.05;
 }
 a {
-  color: #952137;
+  color: #00726b;
 }
 form,
 article {
   background: white;
   padding: 1.25rem;
-  border: 1px solid #b6c0c7;
-  border-radius: 0.5rem;
+  border: 1px solid #d7e1e7;
+  border-radius: 1rem;
   margin: 1rem 0;
 }
 input,
@@ -30,8 +30,8 @@ select,
 button {
   padding: 0.65rem;
   font: inherit;
-  border-radius: 0.25rem;
-  border: 1px solid #405265;
+  border-radius: 0.625rem;
+  border: 1px solid #788d9b;
 }
 input,
 select {
@@ -42,14 +42,59 @@ select {
 }
 button {
   cursor: pointer;
-  margin: 0.25rem 0;
+  margin: 0.625rem 0;
   background: white;
-  color: #172433;
+  color: #183346;
 }
 button:first-of-type {
-  background: #952137;
+  background: #00726b;
   color: white;
 }
 article p {
   white-space: pre-line;
+}
+h1 {
+  letter-spacing: -0.04em;
+  color: #0c2536;
+}
+form,
+article {
+  box-shadow: 0 4px 16px rgb(20 51 71 / 5%);
+  padding: clamp(1rem, 4vw, 2rem);
+}
+label,
+button,
+a {
+  font-weight: 600;
+}
+input,
+select,
+button {
+  min-height: 46px;
+  background-color: white;
+  color: #183346;
+  max-width: 100%;
+}
+button {
+  padding-inline: 1rem;
+}
+button:first-of-type {
+  border-color: #00726b;
+}
+button:first-of-type:hover {
+  background: #005b56;
+}
+#remove {
+  border-color: #b2262c;
+  color: #b2262c;
+}
+:focus-visible {
+  outline: 2px solid #00726b;
+  outline-offset: 3px;
+}
+#message:not(:empty) {
+  border-inline-start: 4px solid #00726b;
+  background: #def4ef;
+  border-radius: 0.625rem;
+  padding: 1rem;
 }

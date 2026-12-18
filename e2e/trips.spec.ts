@@ -7,7 +7,7 @@ test('a rider saves a plan and opens an encrypted copy without a network', async
   context,
 }, info) => {
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.ridepack.email, f.password);
   await page.goto('/trips');
   await page.getByLabel('Name', { exact: true }).fill('Valley trip');
   await page.getByLabel('Start date').fill('2027-01-10');
@@ -94,7 +94,7 @@ test('a rider saves a plan and opens an encrypted copy without a network', async
 test('a rider submits a ride experience without publishing it', async ({ page }, info) => {
   test.skip(process.env.E2E_TRIP_ROUTE !== '1', 'Requires the rider route fixture');
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.experience.email, f.password);
   await page.goto('/routes/e2e-trip-map');
   await page.getByText('Report road conditions', { exact: true }).first().press('Enter');
   const form = page.locator('form:has([name=observed])').first();
@@ -134,7 +134,7 @@ test('private draft covers selected segments and saved route preferences can be 
 }, info) => {
   test.skip(process.env.E2E_TRIP_ROUTE !== '1', 'Requires the rider route fixture');
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.draft.email, f.password);
   await page.goto('/routes');
   await page.getByText('Find a ride that fits').click();
   const prefs = page.locator('main details').first();
@@ -197,7 +197,7 @@ test('private draft covers selected segments and saved route preferences can be 
 test('start a ride report with only saved route segments', async ({ page }, info) => {
   test.skip(process.env.E2E_TRIP_ROUTE !== '1', 'Requires the rider route fixture');
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.journey.email, f.password);
   await page.goto('/trips');
   await page.getByLabel('Name', { exact: true }).first().fill('Private valley notes');
   await page.getByLabel('Start date').first().fill('2026-01-10');
@@ -220,7 +220,7 @@ test('start a ride report with only saved route segments', async ({ page }, info
 test('service observations remain private during submission and revision', async ({ page }, info) => {
   test.skip(process.env.E2E_TRIP_ROUTE !== '1', 'Requires the rider route fixture');
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.observation.email, f.password);
   await page.goto('/routes/e2e-trip-map');
   const point = page.locator('article').filter({ hasText: 'Fixture fuel stop' }).last();
   await point.getByText('Rider observations', { exact: true }).click();
@@ -229,7 +229,7 @@ test('service observations remain private during submission and revision', async
   await point.getByLabel('What did you observe here?').fill(note);
   await point.getByRole('button', { name: 'Submit for review' }).click();
   await expect(point.getByText('Submitted for review.')).toBeVisible();
-  await page.goto('/account');
+  await page.goto('/account/notifications');
   const own = page.locator('article').filter({ hasText: note });
   await expect(own.getByRole('heading')).toContainText('Pending review');
   await own.getByText('Revise report').click();
@@ -245,7 +245,7 @@ test('service observations remain private during submission and revision', async
 test('the rider flag form targets the chosen service observation', async ({ page }, info) => {
   test.skip(process.env.E2E_TRIP_ROUTE !== '1', 'Requires the rider route fixture');
   const f = riderSet(info);
-  await signInThroughApi(page, f.riders.existing.email, f.password);
+  await signInThroughApi(page, f.riders.serviceflag.email, f.password);
   const id = crypto.randomUUID();
   await page.route('**/api/v1/services/*/observations?*', (route) =>
     route.fulfill({ json: { data: [{ id, note: 'Fixture opening hours', observed: '2026-01-01' }] } }),

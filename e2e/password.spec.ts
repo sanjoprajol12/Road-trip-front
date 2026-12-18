@@ -26,7 +26,7 @@ test('change password: wrong current one refused, then changed; other devices si
   await signInThroughApi(otherPage, rider.email, f.password);
 
   await signInThroughApi(page, rider.email, f.password);
-  await page.goto('/account');
+  await page.goto('/account/password');
   const section = page.getByRole('region', { name: 'Password' });
   await expect(section.getByLabel('Current password')).toBeVisible();
   await fits(page);

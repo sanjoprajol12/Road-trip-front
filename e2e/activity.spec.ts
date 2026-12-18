@@ -27,7 +27,7 @@ test('sign-in activity: a wrong password elsewhere, then this sign-in, newest fi
   await phone.close();
 
   await signInThroughApi(page, rider.email, f.password);
-  await page.goto('/account');
+  await page.goto('/account/activity');
   const section = page.getByRole('region', { name: 'Sign-in activity' });
   const items = section.getByRole('list', { name: 'Recent sign-in attempts' }).getByRole('listitem');
   await expect(items).toHaveCount(2);
