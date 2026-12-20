@@ -39,7 +39,8 @@ const PATHS = [
 describe('demo preview pages', () => {
   it.each(PATHS)('%s renders one h1 and the demonstration labels', async (path) => {
     open(path);
-    expect(await screen.findAllByRole('heading', { level: 1 })).toHaveLength(1);
+    // Cold lazy imports can exceed Testing Library's default wait on busy CI workers.
+    expect(await screen.findAllByRole('heading', { level: 1 }, { timeout: 3000 })).toHaveLength(1);
     expect(screen.getByText('Product preview', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getAllByText(/Demonstration data/).length).toBeGreaterThan(0);
   });

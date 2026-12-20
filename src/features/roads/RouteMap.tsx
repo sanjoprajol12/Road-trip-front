@@ -14,8 +14,8 @@ export default function RouteMap({ road }: { road: components['schemas']['RoadDe
       text.textContent = label;
       bounds.extend([lat, lng]);
       L.circleMarker([lat, lng], {
-        color: '#fff',
-        fillColor: service ? '#174739' : '#a01532',
+        color: 'var(--color-page)',
+        fillColor: service ? 'var(--color-success)' : 'var(--color-danger)',
         fillOpacity: 1,
         radius: service ? 6 : 9,
       })
@@ -28,7 +28,7 @@ export default function RouteMap({ road }: { road: components['schemas']['RoadDe
       if (g.track.length) {
         const line = L.polyline(
           g.track.map(([lng, lat]) => [lat, lng] as [number, number]),
-          { color: '#972238' },
+          { color: 'var(--color-danger)' },
         ).addTo(view);
         bounds.extend(line.getBounds());
       }
@@ -41,7 +41,12 @@ export default function RouteMap({ road }: { road: components['schemas']['RoadDe
   }, [road]);
   return (
     <figure className="my-6">
-      <div ref={el} className="relative z-0 h-80 rounded-md" role="region" aria-label={s.checkpoints} />
+      <div
+        ref={el}
+        className="offline-map relative z-0 h-80 rounded-md"
+        role="region"
+        aria-label={s.checkpoints}
+      />
       <figcaption className="mt-2 text-muted">{s.only}</figcaption>
     </figure>
   );
