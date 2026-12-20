@@ -266,7 +266,7 @@ export function ReportForm({
         {error !== undefined && <StatusPanel kind="error" error={error} />}
         <p role="status">{sent ? (draftSaved ? s.draftSaved : s.sent) : ''}</p>
         {sent && draftSaved && (
-          <Link className="underline" to="/account">
+          <Link className="underline" to="/account/notifications">
             {s.manage}
           </Link>
         )}

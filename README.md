@@ -30,4 +30,20 @@ E2E projects: chromium, firefox, mobile, webkit. WebKit needs system libraries o
 
 ## Deployment shape
 
-Static `dist/` + a host rule that forwards `/api/*` to the backend and falls back to `index.html` (TD-10). The deployment config is written when the host is chosen (Q-19).
+Use the live HTML server for deployment after `npm run build`. It reads current metadata from the public API and serves the built files. Keep the reverse proxy rule for `/api/*`, including rider cookies, and send other requests to the HTML server.
+
+```sh
+PUBLIC_ORIGIN=https://rides.example.com API_ORIGIN=http://127.0.0.1:4000 npm run serve
+```
+
+Set `PUBLIC_ORIGIN` to the real HTTPS rider origin so canonical and social image URLs never depend on incoming request headers. The server binds to `127.0.0.1:4273` by default. Set `HOST` and `PORT` if the approved host requires a different listener. The existing Vite preview remains the local client-rendered preview.
+
+Initial HTML includes metadata for the homepage, public directories, and published destination and route details. Unpublished detail pages return 404 and account pages, rider profiles, and private trip pages include noindex. The server reads public API data for each document request and sends HTML with no-store. During maintenance or an API outage, public document requests return 503 with a retry hint and noindex.
+
+Before release, run the read-only check through the rider proxy. Give it a published route or destination and, optionally, a known unpublished detail path.
+
+```sh
+PUBLIC_ORIGIN=https://rides.example.com node scripts/check-release.mjs /routes/published-slug /routes/unpublished-slug
+```
+
+The check exits with a nonzero status if API forwarding, canonical or sharing metadata, JavaScript delivery, the account noindex header, or the offline pack redirect fails. When given an unpublished path, it also verifies the noindex 404 and absence of a canonical URL.

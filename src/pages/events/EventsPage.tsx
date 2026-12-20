@@ -1,3 +1,4 @@
+import { EventReports } from './EventReports';
 import { Link } from 'react-router';
 import { PageMetadata } from '../../features/site/PageMetadata';
 import { DirectoryIntro } from '../../features/site/FrontImage';
@@ -23,13 +24,15 @@ export function Component() {
   const { rider, send, busy, error } = useTravelActions();
   const [mine, show] = useState(false),
     [offset, page] = useState(0);
+  const [past, showPast] = useState(false);
   const own = !!rider && mine;
   const q = useQuery({
-    queryKey: ['travel', 'events', rider?.id, own, offset],
+    queryKey: ['travel', 'events', rider?.id, own, past, offset],
     queryFn: ({ signal }) =>
-      apiGet<{ data: EventData[] }>((own ? path : '/events') + '?offset=' + offset, signal).then(
-        (r) => r.data,
-      ),
+      apiGet<{ data: EventData[] }>(
+        (own ? path : '/events') + '?offset=' + offset + (!own && past ? '&past=1' : ''),
+        signal,
+      ).then((r) => r.data),
     gcTime: 0,
   });
   const claims = useQuery({
@@ -63,6 +66,18 @@ export function Component() {
           }}
         >
           {own ? s.events : s.myEvents}
+        </Button>
+      )}
+      {!own && (
+        <Button
+          variant="secondary"
+          className="ml-2"
+          onClick={() => {
+            showPast(!past);
+            page(0);
+          }}
+        >
+          {past ? s.upcomingEvents : s.pastEvents}
         </Button>
       )}
       {rider && claims.data && (
@@ -277,6 +292,9 @@ export function EventCard({ event: v, eligible }: { event: EventData; eligible: 
         </p>
       )}
       {v.joined && <p className="font-semibold">{s.states[v.joined]}</p>}
+      {v.status === 'completed' && (
+        <EventReports id={v.id} canReport={v.joined === 'approved' || v.joined === 'attended'} />
+      )}
       {error !== undefined && <StatusPanel kind="error" error={error} />}
       {rider && !v.host && future && (
         <div className="flex flex-wrap gap-3">

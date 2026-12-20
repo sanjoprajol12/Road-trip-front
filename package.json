@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "vite",
     "dev:demo": "VITE_DEMO_PREVIEW=true vite",
+    "serve": "node scripts/serve.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/live-metadata.test.mjs && vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc -b --noEmit",
@@ -61,7 +62,7 @@
   },
   "overrides": {
     "eslint-plugin-jsx-a11y-x": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.19"
     }
   }
 }

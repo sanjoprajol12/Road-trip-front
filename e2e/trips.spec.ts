@@ -155,9 +155,13 @@ test('private draft covers selected segments and saved route preferences can be 
   const form = page.locator('form:has([name=observed])').first();
   await form.locator('[name=observed]').fill('2026-01-01');
   await form.locator('[name=condition]').selectOption('rough');
-  await form.locator('[name=journey]').first().check();
-  await form.getByText('Add segments from another route').click();
-  await form.getByLabel('Browse published routes').selectOption('e2e-match');
+  const extraSegment = form.locator('input[type=checkbox][name=journey]').first();
+  await extraSegment.press('Space');
+  await expect(extraSegment).toBeChecked();
+  await form.getByText('Add segments from another route').press('Enter');
+  const routes = form.getByLabel('Browse published routes');
+  await expect(routes).toBeVisible();
+  await routes.selectOption('e2e-match');
   await form.getByRole('button', { name: /Include · Match origin/ }).click();
   await form.getByRole('button', { name: 'Remove segment' }).click();
   await form.getByRole('button', { name: /Include · Match origin/ }).click();

@@ -54,7 +54,11 @@ test('change password: wrong current one refused, then changed; other devices si
   expect((await (await otherPage.request.get('/api/v1/auth/session')).json()).data.rider).toBeNull();
   await other.close();
   const nav = page.getByRole('navigation', { name: 'Site' });
-  await expect(nav.getByText(`Signed in as ${rider.displayName}`)).toBeVisible();
+  await expect(nav.getByRole('button', { name: `Signed in as ${rider.displayName}` })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Account sections' })
+    .getByRole('link', { name: 'Profile' })
+    .click();
   await page.getByLabel('Home city (optional)').fill('Butwal');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Profile saved.')).toBeVisible();
@@ -70,6 +74,7 @@ test('change password: wrong current one refused, then changed; other devices si
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 
   // Sign out; the old password is refused and the new one works.
+  await nav.getByRole('button', { name: /^Signed in as/ }).click();
   await nav.getByRole('button', { name: 'Sign out' }).click();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.goto('/sign-in');
@@ -79,5 +84,5 @@ test('change password: wrong current one refused, then changed; other devices si
   await expect(page.getByText('The email or password is not correct.')).toBeVisible();
   await page.getByLabel('Password').fill(newPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(nav.getByText(`Signed in as ${rider.displayName}`)).toBeVisible();
+  await expect(nav.getByRole('button', { name: `Signed in as ${rider.displayName}` })).toBeVisible();
 });

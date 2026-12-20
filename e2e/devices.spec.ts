@@ -88,8 +88,14 @@ test('devices: listed with this one marked; sign out one, then every other; this
 
   // This device still works: still signed in, and a change is accepted.
   await expect(
-    page.getByRole('navigation', { name: 'Site' }).getByText(`Signed in as ${rider.displayName}`),
+    page
+      .getByRole('navigation', { name: 'Site' })
+      .getByRole('button', { name: `Signed in as ${rider.displayName}` }),
   ).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Account sections' })
+    .getByRole('link', { name: 'Profile' })
+    .click();
   await page.getByLabel('Home city (optional)').fill('Pokhara');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Profile saved.')).toBeVisible();

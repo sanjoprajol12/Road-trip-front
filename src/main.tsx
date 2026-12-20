@@ -17,6 +17,7 @@ import { router } from './app/routes';
 import { initializeColorMode } from './app/color-mode';
 
 initializeColorMode();
+document.querySelectorAll('[data-server-metadata]').forEach((element) => element.remove());
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },

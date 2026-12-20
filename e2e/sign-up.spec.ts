@@ -60,7 +60,9 @@ test('sign-up: from the header to "check your email"; the emailed link confirms;
   await page.getByLabel('Password').fill(rider.password);
   await page.getByLabel('Password').press('Enter');
   await expect(
-    page.getByRole('navigation', { name: 'Site' }).getByText(`Signed in as ${rider.displayName}`),
+    page
+      .getByRole('navigation', { name: 'Site' })
+      .getByRole('button', { name: `Signed in as ${rider.displayName}` }),
   ).toBeVisible();
   // Confirmed: no banner, and the session says so.
   await expect(page.getByRole('region', { name: 'Email confirmation' })).toHaveCount(0);

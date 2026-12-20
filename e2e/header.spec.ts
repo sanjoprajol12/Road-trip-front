@@ -59,7 +59,10 @@ test('a rider can change and restore inbox preferences across reloads', async ({
   const f = riderSet(info);
   await signInThroughApi(page, f.riders.inboxprefs.email, f.password);
   await page.goto('/account');
-  await page.getByRole('link', { name: 'Notifications', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Account sections' })
+    .getByRole('link', { name: 'Notifications', exact: true })
+    .click();
   const title = page.getByText('Notification preferences', { exact: true });
   await title.click();
   const road = page.getByLabel('Road reports I flag');

@@ -81,7 +81,9 @@ test('reset password: from the sign-in page to a new password; every device sign
   await page.getByLabel('Password').fill(newPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(
-    page.getByRole('navigation', { name: 'Site' }).getByText(`Signed in as ${rider.displayName}`),
+    page
+      .getByRole('navigation', { name: 'Site' })
+      .getByRole('button', { name: `Signed in as ${rider.displayName}` }),
   ).toBeVisible();
   await fits(page);
 

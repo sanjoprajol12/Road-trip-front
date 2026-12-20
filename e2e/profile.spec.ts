@@ -30,6 +30,7 @@ test('profile: edit, a taken username on its field, then saved and shown in the 
   // From the header link.
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Site' });
+  await nav.getByRole('button', { name: /^Signed in as/ }).click();
   await nav.getByRole('link', { name: 'Your account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
   await expect(page.getByLabel('Display name')).toHaveValue(rider.displayName);
@@ -63,7 +64,7 @@ test('profile: edit, a taken username on its field, then saved and shown in the 
   await page.getByLabel('Username (optional)').fill(own);
   await page.getByLabel('Username (optional)').press('Enter');
   await expect(page.getByText('Profile saved.')).toBeVisible();
-  await expect(nav.getByText(`Signed in as ${newName}`)).toBeVisible();
+  await expect(nav.getByRole('button', { name: `Signed in as ${newName}` })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Display name')).toHaveValue(newName);
   await expect(page.getByLabel('Username (optional)')).toHaveValue(own);
@@ -79,6 +80,7 @@ test('profile: edit, a taken username on its field, then saved and shown in the 
   const publicLink = page.getByRole('link', { name: 'View public profile' });
   const publicPath = await publicLink.getAttribute('href');
   expect(publicPath).toBe(`/riders/${own}`);
+  await nav.getByRole('button', { name: /^Signed in as/ }).click();
   await nav.getByRole('button', { name: 'Sign out' }).click();
   await expect(nav.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.goto(publicPath!);
